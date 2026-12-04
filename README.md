@@ -9,6 +9,8 @@ SIGENFO: Sistem Agent Connect Four.
 
 > **WAJIB:** Semua komponen di repo ini (model di `train/` maupun aplikasi di `webstack/`) wajib patuh terhadap kontrak environment [Connect Four PettingZoo (Farama)](https://pettingzoo.farama.org/environments/classic/connect_four/). Kontrak lengkap yang bisa diimplementasikan lintas bahasa ada di [`docs/connect-four-contract.md`](docs/connect-four-contract.md).
 
+> Push ke `main` tidak diizinkan oleh ruleset repo. Selalu buat branch baru untuk mengembangkan sesuatu, lalu buka pull request. Lihat [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
 ## Menjalankan Web
 
 ```bash
@@ -24,3 +26,9 @@ cd train
 uv sync
 uv run sigenfo
 ```
+
+## MEMBER
+
+| [<img src="https://github.com/delapuspitasarii.png" width="80" alt="delapuspitasarii">](https://github.com/delapuspitasarii)<br>delapuspitasarii | [<img src="https://github.com/glutt28.png" width="80" alt="glutt28">](https://github.com/glutt28)<br>glutt28 | [<img src="https://github.com/MartinoKelvin.png" width="80" alt="MartinoKelvin">](https://github.com/MartinoKelvin)<br>MartinoKelvin |
+| --- | --- | --- |
+
