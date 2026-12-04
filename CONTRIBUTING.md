@@ -18,6 +18,7 @@ Semua kode wajib patuh terhadap [`docs/connect-four-contract.md`](docs/connect-f
 - Kode wajib dipecah berdasarkan tanggung jawab: satu modul = satu tanggung jawab, dikelompokkan per kegunaan (misal `board`, `rules`, `agent`, `ui`).
 - Jika isi satu modul bertambah, pecah menjadi submodule berdasarkan kegunaan, bukan berdasarkan tipe file. Contoh: `rules/win-check`, bukan `utils/helpers`.
 - Satu file hanya boleh berisi kode yang melayani tanggung jawab modulnya. Menulis logika milik modul lain di dalam modul tertentu dilarang.
+- Dekomposisi dilakukan berulang sampai setiap unit (modul, submodule, file) punya satu tanggung jawab tunggal dan kecil. Ukuran file bukan satu-satunya pemicu: unit yang terlalu besar secara tanggung jawab wajib dipecah meski LOC-nya masih di bawah batas.
 - Nama modul menjelaskan tanggung jawab, bukan implementasi internalnya.
 
 ## Arah Dependensi
