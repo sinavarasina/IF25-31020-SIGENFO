@@ -23,9 +23,11 @@ npm run dev
 
 ```bash
 cd train
-uv sync
-uv run sigenfo
+uv sync --locked
+uv run --locked sigenfo train --output runs/seed-42
 ```
+
+Baca [panduan training dan evaluasi](docs/menjalankan-training.md) untuk opsi CLI, protokol evaluasi, dan cara membaca hasil.
 
 ## MEMBER
 
