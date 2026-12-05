@@ -39,3 +39,6 @@ target/
 # OS
 .DS_Store
 Thumbs.db
+
+# Training artifacts
+/train/runs/
