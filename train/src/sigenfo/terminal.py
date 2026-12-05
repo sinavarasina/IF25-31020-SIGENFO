@@ -1,4 +1,4 @@
-`"""Play a single human-versus-model game in the terminal."""
+"""Play a single human-versus-model game in the terminal."""
 
 import os
 import sys
