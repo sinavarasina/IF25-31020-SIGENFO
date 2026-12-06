@@ -1,6 +1,6 @@
+import { useId } from 'react'
 import { COL_NAMES } from '@/game/board'
-import type { MoveRecord } from '@/game/session'
-import type { Stats } from '@/app/storage'
+import type { MoveRecord, Stats } from '@/game/session'
 
 export type SidePanelProps = {
   name: string
@@ -15,22 +15,24 @@ export function SidePanel({
   moves,
   onNameChange,
 }: SidePanelProps) {
+  const nameInputId = useId()
+
   return (
     <aside className="side">
       <div className="card">
-        <p className="label">Pemain</p>
+        <label htmlFor={nameInputId} className="label field-label">
+          Pemain
+        </label>
         <input
+          id={nameInputId}
           type="text"
           value={name}
           maxLength={24}
           placeholder="Nama kamu (opsional)"
-          aria-label="Nama pemain"
           onChange={(event) => onNameChange(event.target.value)}
         />
 
-        <div style={{ height: 16 }} />
-
-        <p className="label">Rekor sesi ini</p>
+        <p className="label field-gap">Rekor sesi ini</p>
         <div className="stats">
           <div className="stat win">
             <b>{stats.win}</b>
@@ -52,7 +54,7 @@ export function SidePanel({
         {moves.length === 0 ? (
           <p className="empty">Belum ada langkah.</p>
         ) : (
-          <ul className="log">
+          <ol className="log">
             {moves
               .slice()
               .reverse()
@@ -60,6 +62,7 @@ export function SidePanel({
                 <li key={move.id}>
                   <span
                     className={`who ${move.player === 1 ? 'red' : 'yellow'}`}
+                    aria-hidden="true"
                   />
                   <span>
                     {move.player === 1 ? name.trim() || 'Kamu' : 'AI'}
@@ -69,7 +72,7 @@ export function SidePanel({
                   </span>
                 </li>
               ))}
-          </ul>
+          </ol>
         )}
       </div>
     </aside>

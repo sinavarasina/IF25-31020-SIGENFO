@@ -19,8 +19,8 @@ export const OPPONENT_LABELS: Record<OpponentKind, string> = {
 }
 
 export const OPPONENT_HINTS: Record<OpponentKind, string> = {
-  trained: 'Bobot hasil training self-play di train/.',
-  heuristic: 'Bobot pembanding dari evaluation.py.',
+  trained: 'Bobot hasil training linear-q di train/.',
+  heuristic: 'Bobot pembanding dari evaluation/benchmark.py.',
   random: 'Kolom legal dipilih acak.',
 }
 

@@ -34,7 +34,7 @@ export function BoardGrid({
         ))}
       </div>
 
-      <div className="board" role="grid" aria-label="Papan Connect 4">
+      <div className="board" role="group" aria-label="Papan Connect 4">
         {Array.from({ length: ROWS }, (_, row) =>
           Array.from({ length: COLS }, (_, col) => {
             const value = board[row][col]
@@ -44,17 +44,17 @@ export function BoardGrid({
               lastMove !== null && lastMove[0] === row && lastMove[1] === col
 
             return (
-              <div
+              <button
                 key={`${row}:${col}`}
-                role="gridcell"
+                type="button"
                 className={playable ? 'cell playable' : 'cell'}
+                disabled={!playable}
                 aria-label={cellLabel(row, col, value)}
-                onClick={() => {
-                  if (playable) onPlay(col)
-                }}
+                onClick={() => onPlay(col)}
               >
                 {value !== 0 && (
-                  <div
+                  <span
+                    aria-hidden="true"
                     className={[
                       'disc',
                       value === 1 ? 'red' : 'yellow',
@@ -65,7 +65,7 @@ export function BoardGrid({
                       .join(' ')}
                   />
                 )}
-              </div>
+              </button>
             )
           }),
         )}

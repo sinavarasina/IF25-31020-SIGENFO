@@ -1,9 +1,7 @@
 import { useCallback, useState } from 'react'
 import { buildShareCard } from '@/share/card'
-import type { GameResult } from '@/share/card'
 import { shareImage } from '@/share/send'
-import type { Session } from '@/game/session'
-import type { Stats } from '@/app/storage'
+import type { GameResult, Session, Stats } from '@/game/session'
 
 const CAPTION: Record<GameResult, string> = {
   win: 'Aku baru saja mengalahkan agen Connect 4 hasil training. Kamu berani coba?',

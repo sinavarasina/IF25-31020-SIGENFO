@@ -1,6 +1,6 @@
-import { RESULT_TITLE } from '@/share/card'
-import type { GameResult } from '@/share/card'
-import type { Stats } from '@/app/storage'
+import { useEffect } from 'react'
+import { RESULT_TITLE } from '@/game/session'
+import type { GameResult, Stats } from '@/game/session'
 
 export type ResultModalProps = {
   result: GameResult
@@ -31,7 +31,15 @@ const subtitle = (result: GameResult, name: string): string => {
 }
 
 export function ResultModal(props: ResultModalProps) {
-  const { result, name, stats, sharing, message } = props
+  const { result, name, stats, sharing, message, onClose } = props
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [onClose])
 
   return (
     <div
@@ -40,43 +48,50 @@ export function ResultModal(props: ResultModalProps) {
       aria-modal="true"
       aria-labelledby="result-title"
       onClick={(event) => {
-        if (event.target === event.currentTarget) props.onClose()
+        if (event.target === event.currentTarget) onClose()
       }}
     >
       <div className={`modal ${result}`}>
-        <div className="modal-emblem">{EMBLEM[result]}</div>
+        <div className="modal-emblem" aria-hidden="true">
+          {EMBLEM[result]}
+        </div>
         <h2 id="result-title" className={`modal-title ${result}`}>
           {RESULT_TITLE[result]}
         </h2>
         <p className="modal-sub">{subtitle(result, name)}</p>
 
         <div className="modal-stats">
-          <div>
-            <b style={{ color: '#22c55e' }}>{stats.win}</b>
+          <div className="win">
+            <b>{stats.win}</b>
             <span>Menang</span>
           </div>
-          <div>
-            <b style={{ color: '#ef4444' }}>{stats.lose}</b>
+          <div className="lose">
+            <b>{stats.lose}</b>
             <span>Kalah</span>
           </div>
-          <div>
-            <b style={{ color: '#8b97b5' }}>{stats.draw}</b>
+          <div className="draw">
+            <b>{stats.draw}</b>
             <span>Seri</span>
           </div>
         </div>
 
         <div className="modal-actions">
-          <button className="primary" onClick={props.onReplay} autoFocus>
+          <button
+            type="button"
+            className="primary"
+            onClick={props.onReplay}
+            autoFocus
+          >
             Main lagi
           </button>
-          <button onClick={props.onShare} disabled={sharing}>
+          <button type="button" onClick={props.onShare} disabled={sharing}>
             {sharing ? 'Menyiapkan...' : 'Bagikan ke IG Story'}
           </button>
         </div>
 
         {message && <p className="share-msg">{message}</p>}
 
-        <button className="modal-close" onClick={props.onClose}>
+        <button type="button" className="modal-close" onClick={onClose}>
           Tutup
         </button>
       </div>

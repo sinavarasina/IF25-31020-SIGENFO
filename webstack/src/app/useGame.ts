@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { createBoard, legalColumns } from '@/game/board'
 import { newSession, playMove } from '@/game/session'
 import type { Session } from '@/game/session'
@@ -10,6 +10,7 @@ export const THINKING_MS = 340
 
 export type GameState = {
   session: Session
+  gameId: number
   legal: number[]
   thinking: boolean
   reset: () => void
@@ -23,11 +24,11 @@ export function useGame(
   const [session, setSession] = useState<Session>(() =>
     newSession(createBoard()),
   )
-  const answered = useRef<string>('')
+  const [gameId, setGameId] = useState(0)
 
   const reset = useCallback(() => {
-    answered.current = ''
     setSession(newSession(createBoard()))
+    setGameId((id) => id + 1)
   }, [])
 
   const playHuman = useCallback((column: number) => {
@@ -38,10 +39,6 @@ export function useGame(
 
   useEffect(() => {
     if (!agentTurn) return
-    const signature = session.board.map((row) => row.join('')).join('')
-    if (answered.current === signature) return
-    answered.current = signature
-
     const board = session.board
     const timer = window.setTimeout(() => {
       const column = opponentMove(opponent, board, 2, trained, Math.random)
@@ -51,10 +48,11 @@ export function useGame(
     }, THINKING_MS)
 
     return () => window.clearTimeout(timer)
-  }, [agentTurn, session, opponent, trained])
+  }, [agentTurn, session.board, opponent, trained])
 
   return {
     session,
+    gameId,
     legal:
       agentTurn || session.status !== 'playing'
         ? []

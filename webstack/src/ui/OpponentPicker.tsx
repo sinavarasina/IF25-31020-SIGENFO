@@ -4,7 +4,7 @@ import {
   OPPONENT_ORDER,
 } from '@/agent/opponent'
 import type { OpponentKind } from '@/agent/opponent'
-import type { Stats } from '@/app/storage'
+import type { Stats } from '@/game/session'
 
 export type OpponentPickerProps = {
   value: OpponentKind
@@ -28,15 +28,14 @@ export function OpponentPicker({
               key={kind}
               type="button"
               className={value === kind ? 'active' : ''}
+              aria-pressed={value === kind}
               disabled={unavailable}
               title={
                 unavailable
                   ? 'Belum ada artefak model di public/models/'
                   : OPPONENT_HINTS[kind]
               }
-              onClick={() => {
-                if (!unavailable) onChange(kind)
-              }}
+              onClick={() => onChange(kind)}
             >
               {OPPONENT_LABELS[kind]}
             </button>
@@ -78,17 +77,17 @@ export function OpponentNote({
     return (
       <p className="note warn">
         Belum ada artefak model. Jalankan training lalu salin{' '}
-        <code>model_weights.json</code> ke <code>webstack/public/models/</code>,
-        reload halaman.
+        <code>model.json</code> ke <code>webstack/public/models/</code>, lalu
+        muat ulang halaman. Sementara memakai lawan heuristik.
       </p>
     )
   }
   if (value === 'heuristic') {
     return (
       <p className="note">
-        Lawan memakai bobot pembanding <code>evaluation.py</code>, bukan hasil
-        training. Rekor sekarang {stats.win} menang / {stats.lose} kalah /{' '}
-        {stats.draw} seri.
+        Lawan memakai bobot pembanding <code>evaluation/benchmark.py</code>,
+        bukan hasil training. Rekor sekarang {stats.win} menang / {stats.lose}{' '}
+        kalah / {stats.draw} seri.
       </p>
     )
   }

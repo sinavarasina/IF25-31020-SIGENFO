@@ -1,4 +1,4 @@
-export type Stats = { win: number; lose: number; draw: number }
+import type { Stats } from '@/game/session'
 
 const NAME_KEY = 'sigenfo-name'
 const STATS_KEY = 'sigenfo-stats'

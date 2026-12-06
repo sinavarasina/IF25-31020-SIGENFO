@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   readName,
   readOpponent,
@@ -7,10 +7,9 @@ import {
   writeOpponent,
   writeStats,
 } from './storage'
-import type { Stats } from './storage'
 import { OPPONENT_ORDER } from '@/agent/opponent'
 import type { OpponentKind } from '@/agent/opponent'
-import type { Status } from '@/game/session'
+import type { Stats, Status } from '@/game/session'
 
 const storedOpponent = (): OpponentKind | null => {
   const saved = readOpponent()
@@ -34,6 +33,10 @@ export function useProfile(): Profile {
     storedOpponent,
   )
 
+  useEffect(() => {
+    writeStats(stats)
+  }, [stats])
+
   const setName = useCallback((value: string) => {
     setNameState(value)
     writeName(value)
@@ -46,16 +49,13 @@ export function useProfile(): Profile {
 
   const record = useCallback((status: Status) => {
     if (status === 'playing') return
-    setStats((previous) => {
-      const next: Stats =
-        status === 'win'
-          ? { ...previous, win: previous.win + 1 }
-          : status === 'lose'
-            ? { ...previous, lose: previous.lose + 1 }
-            : { ...previous, draw: previous.draw + 1 }
-      writeStats(next)
-      return next
-    })
+    setStats((previous) =>
+      status === 'win'
+        ? { ...previous, win: previous.win + 1 }
+        : status === 'lose'
+          ? { ...previous, lose: previous.lose + 1 }
+          : { ...previous, draw: previous.draw + 1 },
+    )
   }, [])
 
   return { name, stats, opponent, setName, setOpponent, record }

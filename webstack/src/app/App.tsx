@@ -5,7 +5,7 @@ import { useGame } from '@/app/useGame'
 import { useProfile } from '@/app/useProfile'
 import { useShare } from '@/app/useShare'
 import { useTrainedModel } from '@/app/useTrainedModel'
-import type { GameResult } from '@/share/card'
+import type { GameResult } from '@/game/session'
 import { BoardGrid } from '@/ui/BoardGrid'
 import { OpponentNote, OpponentPicker } from '@/ui/OpponentPicker'
 import { ResultModal } from '@/ui/ResultModal'
@@ -15,18 +15,19 @@ import { StatusBar } from '@/ui/StatusBar'
 export function App() {
   const profile = useProfile()
   const model = useTrainedModel()
-  const game = useGame(profile.opponent ?? 'heuristic', model.weights)
-  const share = useShare(game.session, profile.name, profile.stats)
-  const [showResult, setShowResult] = useState(false)
-  const recorded = useRef<string>('')
-
-  const active: OpponentKind =
+  const preferred: OpponentKind =
     profile.opponent ?? (model.weights ? 'trained' : 'heuristic')
+  const active: OpponentKind =
+    preferred === 'trained' && !model.weights ? 'heuristic' : preferred
+  const game = useGame(active, model.weights)
+  const share = useShare(game.session, profile.name, profile.stats)
+  const [dismissedGameId, setDismissedGameId] = useState<number | null>(null)
+  const recordedGameId = useRef<number | null>(null)
 
   const resetAll = () => {
     game.reset()
     share.clear()
-    setShowResult(false)
+    setDismissedGameId(null)
   }
 
   const chooseOpponent = (kind: OpponentKind) => {
@@ -35,15 +36,14 @@ export function App() {
   }
 
   const { status } = game.session
-  const record = profile.record
+  const { record } = profile
   useEffect(() => {
-    if (status === 'playing') return
-    const key = `${status}|${game.session.moves.length}`
-    if (recorded.current === key) return
-    recorded.current = key
+    if (status === 'playing' || recordedGameId.current === game.gameId) return
+    recordedGameId.current = game.gameId
     record(status)
-    setShowResult(true)
-  }, [status, game.session.moves.length, record])
+  }, [status, game.gameId, record])
+
+  const showResult = status !== 'playing' && dismissedGameId !== game.gameId
 
   return (
     <main className="shell">
@@ -61,13 +61,16 @@ export function App() {
           </p>
         </div>
         <div className="badge" title={OPPONENT_HINTS[active]}>
-          <span className={`dot ${model.weights ? active : 'missing'}`} />
+          <span
+            className={`dot ${model.weights ? active : 'missing'}`}
+            aria-hidden="true"
+          />
           {model.loading ? 'Memuat model' : OPPONENT_LABELS[active]}
         </div>
       </header>
 
       <div className="grid">
-        <section className="card">
+        <section className="card" aria-label="Area permainan">
           <StatusBar
             status={status}
             turn={game.session.turn}
@@ -84,7 +87,7 @@ export function App() {
           />
 
           <div className="controls">
-            <button className="primary" onClick={resetAll}>
+            <button type="button" className="primary" onClick={resetAll}>
               Mulai ulang
             </button>
             <OpponentPicker
@@ -103,17 +106,17 @@ export function App() {
         />
       </div>
 
-      <div className="foot">
+      <footer className="foot">
         <OpponentNote
-          value={active}
+          value={preferred}
           trained={model.weights !== null}
           episode={model.episode}
           error={model.error}
           stats={profile.stats}
         />
-      </div>
+      </footer>
 
-      {showResult && status !== 'playing' && (
+      {showResult && (
         <ResultModal
           result={status as GameResult}
           name={profile.name}
@@ -122,7 +125,7 @@ export function App() {
           message={share.message}
           onReplay={resetAll}
           onShare={share.share}
-          onClose={() => setShowResult(false)}
+          onClose={() => setDismissedGameId(game.gameId)}
         />
       )}
     </main>

@@ -6,18 +6,27 @@ export type ModelArtifact = {
   weights: Features
 }
 
-const MODEL_URL = `${import.meta.env.BASE_URL}models/model_weights.json`
+const SUPPORTED_SCHEME = 'linear-q'
+
+const MODEL_URLS = [
+  `${import.meta.env.BASE_URL}models/model.json`,
+  `${import.meta.env.BASE_URL}models/model_weights.json`,
+] as const
 
 /**
- * Validasi sama ketatnya dengan `load_model` di `train/src/sigenfo/artifacts.py`:
- * tolak versi fitur atau urutan nama fitur yang berbeda, dan tolak bobot
- * non-finit. Bobot tidak pernah diurutkan ulang secara diam-diam.
+ * Validasi artefak model linear-q setara dengan `schemes/linear_q/storage.py`:
+ * tolak skema tidak didukung, versi/urutan fitur berbeda, atau bobot non-finit.
  */
 export function parseArtifact(raw: unknown): ModelArtifact {
   if (typeof raw !== 'object' || raw === null) {
     throw new Error('Artefak model bukan objek JSON.')
   }
   const data = raw as Record<string, unknown>
+  if (data.scheme !== undefined && data.scheme !== SUPPORTED_SCHEME) {
+    throw new Error(
+      `Skema model (${String(data.scheme)}) belum didukung di web.`,
+    )
+  }
   if (data.feature_version !== FEATURE_VERSION) {
     throw new Error(
       `Versi fitur model (${String(data.feature_version)}) tidak cocok dengan web (${FEATURE_VERSION}).`,
@@ -46,19 +55,19 @@ export function parseArtifact(raw: unknown): ModelArtifact {
   return { episode: Number.isFinite(episode) ? episode : 0, weights }
 }
 
-/**
- * Mengembalikan `null` bila artefak belum ada, tanpa melempar galat.
- * Dev server Vite menjawab `index.html` (200) untuk berkas yang tidak ada,
- * jadi selain 404 tipe konten juga diperiksa.
- */
-export async function loadArtifact(): Promise<ModelArtifact | null> {
-  const response = await fetch(MODEL_URL, { cache: 'no-cache' })
+async function fetchJson(url: string): Promise<unknown | null> {
+  const response = await fetch(url, { cache: 'no-cache' })
   if (response.status === 404) return null
   if (!response.ok) throw new Error(`Gagal memuat model (${response.status}).`)
-
   const type = response.headers.get('content-type') ?? ''
   if (!type.includes('json')) return null
+  return response.json()
+}
 
-  const raw: unknown = await response.json()
-  return parseArtifact(raw)
+export async function loadArtifact(): Promise<ModelArtifact | null> {
+  for (const url of MODEL_URLS) {
+    const raw = await fetchJson(url)
+    if (raw !== null) return parseArtifact(raw)
+  }
+  return null
 }

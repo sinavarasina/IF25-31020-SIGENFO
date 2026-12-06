@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
+import type { Player } from '@/game/board'
 import type { Status } from '@/game/session'
 
 export type StatusBarProps = {
   status: Status
-  turn: number
+  turn: Player
   thinking: boolean
   opponentLabel: string
 }
@@ -16,7 +17,7 @@ export function StatusBar({
 }: StatusBarProps) {
   let text: ReactNode = (
     <>
-      <span className="chip red" /> Giliranmu
+      <span className="chip red" aria-hidden="true" /> Giliranmu
     </>
   )
   let note = 'Pilih kolom, lalu disc jatuh ke bawah.'
@@ -24,14 +25,14 @@ export function StatusBar({
   if (status === 'win') {
     text = (
       <>
-        <span className="chip red" /> Kamu menang
+        <span className="chip red" aria-hidden="true" /> Kamu menang
       </>
     )
     note = 'Empat disc sejajar.'
   } else if (status === 'lose') {
     text = (
       <>
-        <span className="chip yellow" /> AI menang
+        <span className="chip yellow" aria-hidden="true" /> AI menang
       </>
     )
     note = 'Empat disc sejajar untuk AI.'
@@ -41,17 +42,17 @@ export function StatusBar({
   } else if (turn === 2) {
     text = (
       <>
-        <span className="chip yellow" /> AI sedang berpikir
+        <span className="chip yellow" aria-hidden="true" /> AI sedang berpikir
       </>
     )
     note = `Lawan: ${opponentLabel}`
   }
 
   return (
-    <div className="status">
+    <div className="status" role="status" aria-live="polite">
       <div className="status-text">
         {text}
-        {thinking && <span className="spinner" />}
+        {thinking && <span className="spinner" aria-hidden="true" />}
       </div>
       <div className="status-note">{note}</div>
     </div>
