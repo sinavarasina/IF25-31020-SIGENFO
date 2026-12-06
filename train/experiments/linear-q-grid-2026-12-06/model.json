@@ -1,0 +1,22 @@
+{
+  "scheme": "linear-q",
+  "feature_version": 1,
+  "feature_names": [
+    "win",
+    "reply_wins",
+    "open_two",
+    "open_three",
+    "center"
+  ],
+  "episode": 4000,
+  "weights": [
+    0.29252528016040796,
+    -2.083471487755303,
+    4.063325808822212,
+    2.327135798235737,
+    0.17100405586288414
+  ],
+  "environment_sha256": "c069e6a828502a864752f0f3bdc3a17908db9e0346a3daacf49047c944fd6977",
+  "board_perspective": "own=1, opponent=-1, empty=0",
+  "tie_break": "uniform_random_among_best_legal_actions"
+}

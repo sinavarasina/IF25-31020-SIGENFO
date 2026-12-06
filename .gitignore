@@ -42,3 +42,4 @@ Thumbs.db
 
 # Training artifacts
 /train/runs/
+/train/experiments/*/trial-*/

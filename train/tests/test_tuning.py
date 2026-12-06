@@ -61,9 +61,12 @@ def test_cli_tune_grid_end_to_end_and_prevalidation(tmp_path: Path) -> None:
     summary = read_json(study_dir / "study.json")
     assert summary["strategy"] == "grid"
     assert summary["scheme"] == "linear-q"
+    assert "started_at" in summary and "finished_at" in summary
+    assert summary["duration_seconds"] >= 0
     assert len(summary["trials"]) == 2
     assert (study_dir / "evaluation.json").is_file()
-    assert (study_dir / summary["best_model"]).is_file()
+    assert summary["best_model"] == "model.json"
+    assert (study_dir / "model.json").is_file()
     assert not (study_dir / "trial-001" / "evaluation.json").exists()
 
     bad_dir = tmp_path / "bad-tune"
