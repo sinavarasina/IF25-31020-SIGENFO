@@ -63,7 +63,9 @@ Format JSON untuk `--grid-file`:
 }
 ```
 
-Tambahkan `--skip-test` untuk melewati evaluasi set uji pada trial pemenang.
+Tambahkan `--workers <N>` untuk menjalankan trial secara paralel (mis. `--workers 8`) dan `--skip-test` jika ingin melewati evaluasi set uji pada trial pemenang.
+
+Lihat hasil eksperimen tuning tersimpan di [`tuning-linear-q.md`](tuning-linear-q.md).
 
 ### Evaluasi dan Terminal Play
 
@@ -100,7 +102,7 @@ Jika file `model.json` belum ada, aplikasi web tetap berjalan dengan lawan `Heur
 ## Artefak Output
 
 - **Training:** `config.json`, `training.jsonl`, `validation.jsonl`, `checkpoint-<episode>.json`, `model.json`, `evaluation.json`.
-- **Tuning:** `trial-<nnn>/` (tanpa `evaluation.json` agar tidak membocorkan set uji saat seleksi), `study.json`, dan `evaluation.json` untuk model terbaik.
+- **Tuning:** `study.json`, `model.json` (model terbaik), `evaluation.json`, dan `trial-<nnn>/` (tanpa `evaluation.json` agar tidak membocorkan set uji saat seleksi). Jika output diarahkan ke `experiments/<nama>/`, folder mentah `trial-*/` otomatis diabaikan oleh `.gitignore`.
 
 ## Arsitektur `train/src/sigenfo/`
 

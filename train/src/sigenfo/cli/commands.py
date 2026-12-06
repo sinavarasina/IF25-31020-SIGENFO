@@ -43,6 +43,8 @@ def run_tune_command(env: AECEnv, args: Namespace, env_hash: str) -> Path:
         env_hash,
         strategy=strategy.name,
         evaluate_best=not args.skip_test,
+        workers=args.workers,
+        env_path=args.environment,
     )
     return study.summary_path
 

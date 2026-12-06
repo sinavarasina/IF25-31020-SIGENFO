@@ -65,6 +65,12 @@ def build_parser() -> ArgumentParser:
             add_run_args(sub)
             strategy.add_cli_args(sub)
             sub.add_argument(
+                "--workers",
+                type=int,
+                default=1,
+                help="Number of parallel worker processes for trials",
+            )
+            sub.add_argument(
                 "--skip-test",
                 action="store_true",
                 help="Skip held-out test evaluation of the winning trial",
