@@ -44,6 +44,6 @@ Lihat [`docs/training.md`](docs/training.md) untuk opsi CLI lengkap, format arte
 
 ## MEMBER
 
-| [<img src="https://github.com/delapuspitasarii.png" width="80" alt="delapuspitasarii">](https://github.com/delapuspitasarii)<br>Dela Puspita Sari | [<img src="https://github.com/glutt28.png" width="80" alt="glutt28">](https://github.com/glutt28)<br>Michael Mathew | [<img src="https://github.com/MartinoKelvin.png" width="80" alt="MartinoKelvin">](https://github.com/MartinoKelvin)<br>Martino Kelvin | [<img src="https://github.com/sinavarasina" width="80" alt="Varasina Farmadani">](https://github.com/sinavarasina)<br>Varasina Farmadani |
+| [<img src="https://github.com/delapuspitasarii.png" width="80" alt="delapuspitasarii">](https://github.com/delapuspitasarii)<br>Dela Puspita Sari<br>123140080 | [<img src="https://github.com/glutt28.png" width="80" alt="glutt28">](https://github.com/glutt28)<br>Michael Mathew<br>123140101 | [<img src="https://github.com/MartinoKelvin.png" width="80" alt="MartinoKelvin">](https://github.com/MartinoKelvin)<br>Martino Kelvin<br>123140165 | [<img src="https://github.com/sinavarasina.png" width="80" alt="Varasina Farmadani">](https://github.com/sinavarasina)<br>Varasina Farmadani<br>123140107 |
 | --- | --- | --- | --- |
 
