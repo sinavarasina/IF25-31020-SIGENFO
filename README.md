@@ -31,6 +31,6 @@ Baca [panduan training dan evaluasi](docs/menjalankan-training.md) untuk opsi CL
 
 ## MEMBER
 
-| [<img src="https://github.com/delapuspitasarii.png" width="80" alt="delapuspitasarii">](https://github.com/delapuspitasarii)<br>delapuspitasarii | [<img src="https://github.com/glutt28.png" width="80" alt="glutt28">](https://github.com/glutt28)<br>glutt28 | [<img src="https://github.com/MartinoKelvin.png" width="80" alt="MartinoKelvin">](https://github.com/MartinoKelvin)<br>MartinoKelvin |
-| --- | --- | --- |
+| [<img src="https://github.com/delapuspitasarii.png" width="80" alt="delapuspitasarii">](https://github.com/delapuspitasarii)<br>Dela Puspita Sari | [<img src="https://github.com/glutt28.png" width="80" alt="glutt28">](https://github.com/glutt28)<br>Michael Mathew | [<img src="https://github.com/MartinoKelvin.png" width="80" alt="MartinoKelvin">](https://github.com/MartinoKelvin)<br>Martino Kelvin | [<img src="https://github.com/sinavarasina" width="80" alt="Varasina Farmadani">](https://github.com/sinavarasina)<br>Varasina Farmadani |
+| --- | --- | --- | --- |
 

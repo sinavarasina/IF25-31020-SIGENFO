@@ -13,6 +13,10 @@
 
 Semua kode wajib patuh terhadap [`docs/connect-four-contract.md`](docs/connect-four-contract.md). Perubahan yang membuat breaking atau regression terhadap kontrak tersebut dilarang. Jika kontrak perlu berubah, ubah dulu dokumennya di PR terpisah, lengkap dengan justifikasi terhadap sumber referensinya.
 
+## Environment Train, Validasi, dan Uji
+
+Khusus proses train, validasi, dan uji, wajib menggunakan environment [`connect-four-pettingzoo.py`](connect-four-pettingzoo.py). Membuat atau menggunakan environment Connect Four lain untuk train, validasi, maupun uji dilarang.
+
 ## Modul dan Submodul
 
 - Kode wajib dipecah berdasarkan tanggung jawab: satu modul = satu tanggung jawab, dikelompokkan per kegunaan (misal `board`, `rules`, `agent`, `ui`).
