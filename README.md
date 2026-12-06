@@ -21,16 +21,29 @@ npm run dev
 
 ## Training Model
 
+Seluruh proses train, validasi, dan uji wajib menggunakan environment [`connect-four-pettingzoo.py`](connect-four-pettingzoo.py).
+
 ```bash
 cd train
 uv sync --locked
-uv run --locked sigenfo train --output runs/seed-42
+
+# Training Linear Q-Learning
+uv run --locked sigenfo train linear-q --output runs/seed-42
+
+# Tuning hyperparameter dengan Grid Search
+uv run --locked sigenfo tune grid linear-q --output runs/tune-linear-q
+
+# Evaluasi model tersimpan
+uv run --locked sigenfo evaluate --model runs/seed-42/model.json --output runs/seed-42/eval.json --seed 99
+
+# Bermain melawan model di terminal
+uv run --locked sigenfo play --model runs/seed-42/model.json --side first
 ```
 
-Baca [panduan training dan evaluasi](docs/menjalankan-training.md) untuk opsi CLI, protokol evaluasi, dan cara membaca hasil.
+Lihat [`docs/training.md`](docs/training.md) untuk opsi CLI lengkap, format artefak, struktur kode, dan cara menambah skema/strategi baru.
 
 ## MEMBER
 
-| [<img src="https://github.com/delapuspitasarii.png" width="80" alt="delapuspitasarii">](https://github.com/delapuspitasarii)<br>delapuspitasarii | [<img src="https://github.com/glutt28.png" width="80" alt="glutt28">](https://github.com/glutt28)<br>glutt28 | [<img src="https://github.com/MartinoKelvin.png" width="80" alt="MartinoKelvin">](https://github.com/MartinoKelvin)<br>MartinoKelvin |
-| --- | --- | --- |
+| [<img src="https://github.com/delapuspitasarii.png" width="80" alt="delapuspitasarii">](https://github.com/delapuspitasarii)<br>Dela Puspita Sari | [<img src="https://github.com/glutt28.png" width="80" alt="glutt28">](https://github.com/glutt28)<br>Michael Mathew | [<img src="https://github.com/MartinoKelvin.png" width="80" alt="MartinoKelvin">](https://github.com/MartinoKelvin)<br>Martino Kelvin | [<img src="https://github.com/sinavarasina" width="80" alt="Varasina Farmadani">](https://github.com/sinavarasina)<br>Varasina Farmadani |
+| --- | --- | --- | --- |
 

@@ -2,9 +2,9 @@ from pathlib import Path
 
 import pytest
 
-from sigenfo.board import Observation
-from sigenfo.environment import load_environment
-from sigenfo.episode import play
+from sigenfo.game.board import Observation
+from sigenfo.game.environment import load_environment
+from sigenfo.game.episode import play
 
 ENVIRONMENT = Path(__file__).resolve().parents[2] / "connect-four-pettingzoo.py"
 

@@ -1,14 +1,15 @@
-"""Policies over actions allowed by the AEC observation."""
+"""Policy contracts and shared baseline policies over legal actions."""
 
 from collections.abc import Callable
 from random import Random
 
 from .board import Observation, legal_actions, relative_board
-from .features import FEATURE_NAMES, Features, features
+from .features import Features, features
 
 type Policy = Callable[[Observation], int]
-ZERO_WEIGHTS = (0.0,) * len(FEATURE_NAMES)
-HEURISTIC_WEIGHTS = (10.0, -8.0, 0.5, 2.0, 0.2)
+type PolicyFactory = Callable[[Random], Policy]
+
+HEURISTIC_WEIGHTS: Features = (10.0, -8.0, 0.5, 2.0, 0.2)
 
 
 def score(weights: Features, values: Features) -> float:
@@ -31,7 +32,11 @@ def choose(
 
 
 def linear_policy(weights: Features, rng: Random) -> Policy:
-    return lambda obs: choose(weights, candidates(obs), rng, 0)
+    return lambda obs: choose(weights, candidates(obs), rng, 0.0)
+
+
+def heuristic_policy(rng: Random) -> Policy:
+    return linear_policy(HEURISTIC_WEIGHTS, rng)
 
 
 def random_policy(rng: Random) -> Policy:

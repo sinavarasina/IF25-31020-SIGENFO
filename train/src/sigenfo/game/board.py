@@ -1,4 +1,4 @@
-"""Pure board operations for scoring hypothetical moves."""
+"""Pure board representation and geometry for Connect Four."""
 
 from typing import TypedDict
 

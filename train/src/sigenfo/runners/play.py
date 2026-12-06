@@ -6,10 +6,9 @@ from random import Random
 
 from pettingzoo import AECEnv
 
-from .board import COLS, ROWS, Observation, legal_actions, relative_board
-from .episode import play
-from .features import Features
-from .policy import linear_policy
+from ..game.board import COLS, ROWS, Observation, legal_actions, relative_board
+from ..game.episode import play
+from ..game.policies import PolicyFactory
 
 
 def show_board(obs: Observation) -> None:
@@ -39,9 +38,11 @@ def human_move(obs: Observation) -> int:
         print("Kolom tidak tersedia. Pilih salah satu kolom yang tercantum.")
 
 
-def play_terminal(env: AECEnv, weights: Features, side: str, seed: int | None) -> None:
+def play_terminal(
+    env: AECEnv, policy_factory: PolicyFactory, side: str, seed: int | None
+) -> None:
     human = "player_0" if side == "first" else "player_1"
-    model = linear_policy(weights, Random(seed))
+    model = policy_factory(Random(seed))
     first = "kamu" if side == "first" else "model"
     model_column: int | None = None
 

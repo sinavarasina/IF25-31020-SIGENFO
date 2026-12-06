@@ -1,31 +1,38 @@
-"""Semi-gradient Q-learning on transitions between learner turns."""
+"""Semi-gradient Q-learning state and TD update."""
 
 from dataclasses import dataclass
 from math import isfinite
 from random import Random
 
-from .board import Observation
-from .features import Features
-from .policy import ZERO_WEIGHTS, candidates, choose, score
+from ...game.board import Observation
+from ...game.features import Features
+from ...game.policies import candidates, choose, score
+from .params import ZERO_WEIGHTS
 
 
 @dataclass
-class Learner:
+class LinearQState:
     weights: Features = ZERO_WEIGHTS
     previous: Features | None = None
     abs_error: float = 0.0
     updates: int = 0
 
 
-def select(state: Learner, obs: Observation, rng: Random, epsilon: float) -> int:
+def select_action(
+    state: LinearQState, obs: Observation, rng: Random, epsilon: float
+) -> int:
     options = candidates(obs)
     action = choose(state.weights, options, rng, epsilon)
     state.previous = options[action]
     return action
 
 
-def update(
-    state: Learner, reward: float, obs: Observation | None, alpha: float, gamma: float
+def update_weights(
+    state: LinearQState,
+    reward: float,
+    obs: Observation | None,
+    alpha: float,
+    gamma: float,
 ) -> None:
     previous = state.previous
     if previous is None:

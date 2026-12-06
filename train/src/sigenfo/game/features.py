@@ -1,4 +1,4 @@
-"""Versioned features from the mover's perspective."""
+"""Versioned board features from the current mover's perspective."""
 
 from .board import COLS, WINDOWS, WINDOWS_AT, Board, landing_cell
 

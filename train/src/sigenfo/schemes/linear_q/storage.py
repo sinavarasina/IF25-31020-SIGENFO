@@ -1,32 +1,20 @@
-"""Write and read run artifacts and versioned linear models."""
+"""Serialize and load versioned linear Q-learning models."""
 
-import json
-from hashlib import sha256
 from math import isfinite
 from pathlib import Path
-from typing import TextIO
 
-from .features import FEATURE_NAMES, FEATURE_VERSION, Features
+from ...common.io import read_json, write_json
+from ...game.features import FEATURE_NAMES, FEATURE_VERSION, Features
+from ...game.policies import PolicyFactory, linear_policy
 
-
-def fingerprint(path: Path) -> str:
-    return sha256(path.read_bytes()).hexdigest()
-
-
-def write_json(path: Path, data: object) -> None:
-    path.write_text(
-        json.dumps(data, indent=2, allow_nan=False) + "\n", encoding="utf-8"
-    )
-
-
-def log_row(stream: TextIO, data: object) -> None:
-    stream.write(json.dumps(data, allow_nan=False) + "\n")
+SCHEME_NAME = "linear-q"
 
 
 def save_model(path: Path, weights: Features, episode: int, env_hash: str) -> None:
     write_json(
         path,
         {
+            "scheme": SCHEME_NAME,
             "feature_version": FEATURE_VERSION,
             "feature_names": FEATURE_NAMES,
             "episode": episode,
@@ -38,8 +26,8 @@ def save_model(path: Path, weights: Features, episode: int, env_hash: str) -> No
     )
 
 
-def load_model(path: Path, env_hash: str) -> Features:
-    data = json.loads(path.read_text(encoding="utf-8"))
+def load_weights(path: Path, env_hash: str) -> Features:
+    data = read_json(path)
     if (
         data["feature_version"] != FEATURE_VERSION
         or tuple(data["feature_names"]) != FEATURE_NAMES
@@ -51,3 +39,8 @@ def load_model(path: Path, env_hash: str) -> Features:
     if len(weights) != len(FEATURE_NAMES) or not all(isfinite(w) for w in weights):
         raise ValueError("Invalid model weights")
     return weights
+
+
+def load_policy(path: Path, env_hash: str) -> PolicyFactory:
+    weights = load_weights(path, env_hash)
+    return lambda rng: linear_policy(weights, rng)
