@@ -6,7 +6,7 @@ from typing import cast
 from pettingzoo import AECEnv
 
 from .board import Observation
-from .policy import Policy
+from .policies import Policy
 
 type Feedback = Callable[[float, Observation | None], None]
 

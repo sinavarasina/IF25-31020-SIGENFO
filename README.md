@@ -21,13 +21,26 @@ npm run dev
 
 ## Training Model
 
+Seluruh proses train, validasi, dan uji wajib menggunakan environment [`connect-four-pettingzoo.py`](connect-four-pettingzoo.py).
+
 ```bash
 cd train
 uv sync --locked
-uv run --locked sigenfo train --output runs/seed-42
+
+# Lihat skema training yang tersedia
+uv run --locked sigenfo train --help
+
+# Training menggunakan skema Linear Q-Learning
+uv run --locked sigenfo train linear-q --output runs/seed-42
+
+# Evaluasi model tersimpan
+uv run --locked sigenfo evaluate --model runs/seed-42/model.json --output runs/seed-42/eval.json --seed 99
+
+# Bermain melawan model di terminal
+uv run --locked sigenfo play --model runs/seed-42/model.json --side first
 ```
 
-Baca [panduan training dan evaluasi](docs/menjalankan-training.md) untuk opsi CLI, protokol evaluasi, dan cara membaca hasil.
+Baca [panduan training, struktur kode, dan ekstensi skema](train/README.md) untuk daftar opsi CLI, format artefak, cara menambah skema training baru, dan pola tuning hyperparameter.
 
 ## MEMBER
 

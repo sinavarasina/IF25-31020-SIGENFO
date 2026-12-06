@@ -1,7 +1,7 @@
 import pytest
 
-from sigenfo.features import FEATURE_NAMES, features
-from sigenfo.learning import Learner, update
+from sigenfo.game.features import FEATURE_NAMES, features
+from sigenfo.schemes.linear_q.learner import LinearQState, update_weights
 
 
 def test_hypothetical_action_can_win_or_block_reachable_threat() -> None:
@@ -13,7 +13,7 @@ def test_hypothetical_action_can_win_or_block_reachable_threat() -> None:
 
 def test_terminal_update_uses_reward_only() -> None:
     weights = (2.0,) + (0.0,) * (len(FEATURE_NAMES) - 1)
-    learner = Learner(weights, (1.0,) + weights[1:])
-    update(learner, -1, None, 0.5, 1)
-    assert learner.weights == (0.5,) + weights[1:]
-    assert learner.previous is None
+    state = LinearQState(weights, (1.0,) + weights[1:])
+    update_weights(state, -1, None, 0.5, 1)
+    assert state.weights == (0.5,) + weights[1:]
+    assert state.previous is None
