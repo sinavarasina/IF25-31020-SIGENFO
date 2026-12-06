@@ -83,6 +83,20 @@ uv run ty check
 uv run pytest
 ```
 
+## Memakai Model di Web (Lokal / Dev)
+
+Setelah training atau tuning selesai, salin `model.json` ke `webstack/public/models/model.json`, lalu jalankan dev server web:
+
+```bash
+mkdir -p ../webstack/public/models
+cp runs/seed-42/model.json ../webstack/public/models/model.json
+cd ../webstack
+npm install
+npm run dev
+```
+
+Jika file `model.json` belum ada, aplikasi web tetap berjalan dengan lawan `Heuristik` dan `Acak`.
+
 ## Artefak Output
 
 - **Training:** `config.json`, `training.jsonl`, `validation.jsonl`, `checkpoint-<episode>.json`, `model.json`, `evaluation.json`.

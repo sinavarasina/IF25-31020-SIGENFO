@@ -1,7 +1,133 @@
+import { useEffect, useRef, useState } from 'react'
+import { OPPONENT_HINTS, OPPONENT_LABELS } from '@/agent/opponent'
+import type { OpponentKind } from '@/agent/opponent'
+import { useGame } from '@/app/useGame'
+import { useProfile } from '@/app/useProfile'
+import { useShare } from '@/app/useShare'
+import { useTrainedModel } from '@/app/useTrainedModel'
+import type { GameResult } from '@/game/session'
+import { BoardGrid } from '@/ui/BoardGrid'
+import { OpponentNote, OpponentPicker } from '@/ui/OpponentPicker'
+import { ResultModal } from '@/ui/ResultModal'
+import { SidePanel } from '@/ui/SidePanel'
+import { StatusBar } from '@/ui/StatusBar'
+
 export function App() {
+  const profile = useProfile()
+  const model = useTrainedModel()
+  const preferred: OpponentKind =
+    profile.opponent ?? (model.weights ? 'trained' : 'heuristic')
+  const active: OpponentKind =
+    preferred === 'trained' && !model.weights ? 'heuristic' : preferred
+  const game = useGame(active, model.weights)
+  const share = useShare(game.session, profile.name, profile.stats)
+  const [dismissedGameId, setDismissedGameId] = useState<number | null>(null)
+  const recordedGameId = useRef<number | null>(null)
+
+  const resetAll = () => {
+    game.reset()
+    share.clear()
+    setDismissedGameId(null)
+  }
+
+  const chooseOpponent = (kind: OpponentKind) => {
+    profile.setOpponent(kind)
+    resetAll()
+  }
+
+  const { status } = game.session
+  const { record } = profile
+  useEffect(() => {
+    if (status === 'playing' || recordedGameId.current === game.gameId) return
+    recordedGameId.current = game.gameId
+    record(status)
+  }, [status, game.gameId, record])
+
+  const showResult = status !== 'playing' && dismissedGameId !== game.gameId
+
   return (
-    <main>
-      <h1>SIGENFO</h1>
+    <main className="shell">
+      <header className="hero">
+        <div>
+          <p className="kicker">
+            Tugas Besar Machine Learning &middot; Connect 4
+          </p>
+          <h1>
+            Lawan agen <span>Connect 4</span>
+          </h1>
+          <p className="sub">
+            Kamu memegang disc <strong>merah</strong> dan melangkah lebih dulu.
+            Susun empat disc sejajar sebelum agen melakukannya.
+          </p>
+        </div>
+        <div className="badge" title={OPPONENT_HINTS[active]}>
+          <span
+            className={`dot ${model.weights ? active : 'missing'}`}
+            aria-hidden="true"
+          />
+          {model.loading ? 'Memuat model' : OPPONENT_LABELS[active]}
+        </div>
+      </header>
+
+      <div className="grid">
+        <section className="card" aria-label="Area permainan">
+          <StatusBar
+            status={status}
+            turn={game.session.turn}
+            thinking={game.thinking}
+            opponentLabel={OPPONENT_LABELS[active]}
+          />
+
+          <BoardGrid
+            board={game.session.board}
+            legal={game.legal}
+            winCells={game.session.winCells}
+            lastMove={game.session.lastMove}
+            onPlay={game.playHuman}
+          />
+
+          <div className="controls">
+            <button type="button" className="primary" onClick={resetAll}>
+              Mulai ulang
+            </button>
+            <OpponentPicker
+              value={active}
+              trained={model.weights !== null}
+              onChange={chooseOpponent}
+            />
+          </div>
+        </section>
+
+        <SidePanel
+          name={profile.name}
+          stats={profile.stats}
+          moves={game.session.moves}
+          onNameChange={profile.setName}
+        />
+      </div>
+
+      <footer className="foot">
+        <OpponentNote
+          value={preferred}
+          trained={model.weights !== null}
+          episode={model.episode}
+          error={model.error}
+          stats={profile.stats}
+        />
+      </footer>
+
+      {showResult && (
+        <ResultModal
+          result={status as GameResult}
+          name={profile.name}
+          stats={profile.stats}
+          sharing={share.sharing}
+          message={share.message}
+          onReplay={resetAll}
+          onShare={share.share}
+          onClose={() => setDismissedGameId(game.gameId)}
+        />
+      )}
     </main>
   )
 }
