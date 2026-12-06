@@ -27,11 +27,11 @@ Seluruh proses train, validasi, dan uji wajib menggunakan environment [`connect-
 cd train
 uv sync --locked
 
-# Lihat skema training yang tersedia
-uv run --locked sigenfo train --help
-
-# Training menggunakan skema Linear Q-Learning
+# Training Linear Q-Learning
 uv run --locked sigenfo train linear-q --output runs/seed-42
+
+# Tuning hyperparameter dengan Grid Search
+uv run --locked sigenfo tune grid linear-q --output runs/tune-linear-q
 
 # Evaluasi model tersimpan
 uv run --locked sigenfo evaluate --model runs/seed-42/model.json --output runs/seed-42/eval.json --seed 99
@@ -40,7 +40,7 @@ uv run --locked sigenfo evaluate --model runs/seed-42/model.json --output runs/s
 uv run --locked sigenfo play --model runs/seed-42/model.json --side first
 ```
 
-Baca [panduan training, struktur kode, dan ekstensi skema](train/README.md) untuk daftar opsi CLI, format artefak, cara menambah skema training baru, dan pola tuning hyperparameter.
+Lihat [`docs/training.md`](docs/training.md) untuk opsi CLI lengkap, format artefak, struktur kode, dan cara menambah skema/strategi baru.
 
 ## MEMBER
 

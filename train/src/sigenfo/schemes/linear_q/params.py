@@ -20,6 +20,11 @@ class LinearQParams:
 
 DEFAULT_PARAMS = LinearQParams()
 PARAM_NAMES = tuple(field.name for field in fields(LinearQParams))
+DEFAULT_GRID: dict[str, tuple[float, ...]] = {
+    "alpha": (0.01, 0.05, 0.1),
+    "gamma": (0.95, 0.99),
+    "epsilon_end": (0.05, 0.1),
+}
 
 
 def validate_params(params: LinearQParams) -> LinearQParams:

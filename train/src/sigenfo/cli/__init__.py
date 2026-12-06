@@ -4,7 +4,12 @@ from collections.abc import Sequence
 
 from ..common.io import fingerprint
 from ..game.environment import load_environment
-from .commands import run_evaluate_command, run_play_command, run_train_command
+from .commands import (
+    run_evaluate_command,
+    run_play_command,
+    run_train_command,
+    run_tune_command,
+)
 from .parser import build_parser
 
 
@@ -17,6 +22,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         try:
             if args.command == "train":
                 output = run_train_command(env, args, env_hash)
+            elif args.command == "tune":
+                output = run_tune_command(env, args, env_hash)
             elif args.command == "evaluate":
                 output = run_evaluate_command(env, args, env_hash)
             else:

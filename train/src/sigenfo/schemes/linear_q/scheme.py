@@ -11,6 +11,7 @@ from ...game.policies import PolicyFactory, linear_policy, random_policy
 from ..contract import EpisodeContext, EpisodeResult, TrainingScheme
 from .learner import LinearQState, select_action, update_weights
 from .params import (
+    DEFAULT_GRID,
     DEFAULT_PARAMS,
     LinearQParams,
     add_cli_args,
@@ -65,6 +66,7 @@ LINEAR_Q_SCHEME: TrainingScheme[LinearQState, Features, LinearQParams] = Trainin
     name=SCHEME_NAME,
     description="Linear Function Approximation Q-learning",
     default_params=DEFAULT_PARAMS,
+    default_grid=DEFAULT_GRID,
     add_cli_args=add_cli_args,
     parse_params=parse_params,
     serialize_params=asdict,

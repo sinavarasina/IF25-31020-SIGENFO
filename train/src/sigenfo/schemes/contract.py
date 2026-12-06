@@ -69,6 +69,7 @@ class TrainingScheme[State, Snapshot, Params]:
     name: str
     description: str
     default_params: Params
+    default_grid: Mapping[str, tuple[Any, ...]]
     add_cli_args: Callable[[ArgumentParser], None]
     parse_params: Callable[[Mapping[str, Any]], Params]
     serialize_params: Callable[[Params], dict[str, Any]]

@@ -1,4 +1,4 @@
-"""Build CLI argument parsers for training schemes, evaluation, and play."""
+"""Build CLI argument parsers for training, tuning, evaluation, and play."""
 
 from argparse import ArgumentParser
 from dataclasses import fields
@@ -7,6 +7,7 @@ from pathlib import Path
 from ..game.environment import default_environment_path
 from ..schemes.contract import RunConfig
 from ..schemes.registry import list_schemes
+from ..tuning.registry import list_strategies
 
 
 def add_environment_arg(parser: ArgumentParser) -> None:
@@ -30,24 +31,44 @@ def add_run_args(parser: ArgumentParser) -> None:
 
 
 def build_parser() -> ArgumentParser:
-    parser = ArgumentParser(description="Train, evaluate or play a Connect Four agent")
+    parser = ArgumentParser(
+        description="Train, tune, evaluate or play a Connect Four agent"
+    )
     env_parent = ArgumentParser(add_help=False)
     add_environment_arg(env_parent)
-
     commands = parser.add_subparsers(dest="command", required=True)
 
     train_cmd = commands.add_parser(
         "train", help="Train an agent using a registered scheme"
     )
-    scheme_parsers = train_cmd.add_subparsers(dest="scheme", required=True)
+    train_schemes = train_cmd.add_subparsers(dest="scheme", required=True)
     for scheme in list_schemes():
-        sub = scheme_parsers.add_parser(
-            scheme.name,
-            parents=[env_parent],
-            help=scheme.description,
+        sub = train_schemes.add_parser(
+            scheme.name, parents=[env_parent], help=scheme.description
         )
         add_run_args(sub)
         scheme.add_cli_args(sub)
+
+    tune_cmd = commands.add_parser(
+        "tune", help="Tune hyperparameters for a registered training scheme"
+    )
+    tune_strategies = tune_cmd.add_subparsers(dest="strategy", required=True)
+    for strategy in list_strategies():
+        strat_parser = tune_strategies.add_parser(
+            strategy.name, help=strategy.description
+        )
+        tune_schemes = strat_parser.add_subparsers(dest="scheme", required=True)
+        for scheme in list_schemes():
+            sub = tune_schemes.add_parser(
+                scheme.name, parents=[env_parent], help=scheme.description
+            )
+            add_run_args(sub)
+            strategy.add_cli_args(sub)
+            sub.add_argument(
+                "--skip-test",
+                action="store_true",
+                help="Skip held-out test evaluation of the winning trial",
+            )
 
     eval_cmd = commands.add_parser(
         "evaluate",

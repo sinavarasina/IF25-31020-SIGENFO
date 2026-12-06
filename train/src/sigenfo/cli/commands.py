@@ -9,8 +9,10 @@ from pettingzoo import AECEnv
 from ..evaluation.benchmark import write_evaluation_report
 from ..runners.play import play_terminal
 from ..runners.train import run_training
+from ..runners.tune import run_study
 from ..schemes.contract import RunConfig, validate_run_config
 from ..schemes.registry import get_scheme, load_model_policy, untrained_policy
+from ..tuning.registry import get_strategy
 
 
 def parse_run_config(args: Namespace) -> RunConfig:
@@ -25,6 +27,24 @@ def run_train_command(env: AECEnv, args: Namespace, env_hash: str) -> Path:
     params = scheme.parse_params({key: getattr(args, key) for key in param_keys})
     result = run_training(env, scheme, run_config, params, args.output, env_hash)
     return result.output_dir
+
+
+def run_tune_command(env: AECEnv, args: Namespace, env_hash: str) -> Path:
+    strategy = get_strategy(args.strategy)
+    scheme = get_scheme(args.scheme)
+    run_config = parse_run_config(args)
+    candidates = strategy.build_candidates(scheme, args)
+    study = run_study(
+        env,
+        scheme,
+        run_config,
+        candidates,
+        args.output,
+        env_hash,
+        strategy=strategy.name,
+        evaluate_best=not args.skip_test,
+    )
+    return study.summary_path
 
 
 def run_evaluate_command(env: AECEnv, args: Namespace, env_hash: str) -> Path:
