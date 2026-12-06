@@ -1,0 +1,99 @@
+.field-label {
+  display: block;
+}
+
+.field-gap {
+  margin-top: 16px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  text-align: center;
+}
+
+.stat {
+  padding: 10px 6px;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.stat b {
+  display: block;
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.stat span {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stat.win b {
+  color: var(--green);
+}
+
+.stat.lose b {
+  color: var(--red);
+}
+
+.stat.draw b {
+  color: var(--muted);
+}
+
+.log {
+  max-height: 190px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  list-style: none;
+}
+
+.log li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  color: var(--muted);
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+}
+
+.log li:last-child {
+  border-bottom: 0;
+}
+
+.log .who {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.log .who.red {
+  background: var(--red);
+}
+
+.log .who.yellow {
+  background: var(--yellow);
+}
+
+.log .col {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.log .spacer {
+  margin-left: auto;
+}
+
+.empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--faint);
+}
