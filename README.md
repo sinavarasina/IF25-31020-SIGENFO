@@ -19,6 +19,8 @@ npm install
 npm run dev
 ```
 
+Untuk mencoba lawan **Model terlatih** di web, salin hasil training (`train/runs/<run>/model.json`) ke `webstack/public/models/model.json`, lalu muat ulang halaman.
+
 ## Training Model
 
 Seluruh proses train, validasi, dan uji wajib menggunakan environment [`connect-four-pettingzoo.py`](connect-four-pettingzoo.py).
