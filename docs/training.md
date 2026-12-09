@@ -16,9 +16,10 @@ uv sync --locked
 ```bash
 uv run --locked sigenfo train --help
 uv run --locked sigenfo train linear-q --output runs/seed-42
+uv run --locked sigenfo train q-network --output runs/qn-2layer
 ```
 
-Contoh dengan opsi kustom:
+Contoh dengan opsi kustom (`linear-q`):
 
 ```bash
 uv run --locked sigenfo train linear-q \
@@ -34,12 +35,33 @@ uv run --locked sigenfo train linear-q \
   --epsilon-end 0.05
 ```
 
+Contoh dengan opsi kustom (`q-network`, Vanilla Q-Network Shallow MLP 2 atau 3 hidden layer dengan Online TD(0)):
+
+```bash
+uv run --locked sigenfo train q-network \
+  --output runs/qn-2layer-exp1 \
+  --episodes 15000 \
+  --checkpoint-every 500 \
+  --validation-games 20 \
+  --test-games 50 \
+  --seed 42 \
+  --hidden-layers 2 \
+  --hidden-dim 128 \
+  --lr 0.0003 \
+  --gamma 0.96 \
+  --epsilon-start 1.0 \
+  --epsilon-end 0.05
+```
+
+Tambahkan `--no-use-shaping` jika ingin melatih `q-network` hanya dengan reward terminal lingkungan tanpa reward shaping taktis.
+
 ### Tuning Hyperparameter
 
-Grid bawaan `linear-q` (`alpha`: `0.01, 0.05, 0.1`; `gamma`: `0.95, 0.99`; `epsilon_end`: `0.05, 0.1`):
+Grid bawaan `linear-q` (`alpha`: `0.01, 0.05, 0.1`; `gamma`: `0.95, 0.99`; `epsilon_end`: `0.05, 0.1`) dan `q-network` (`hidden_layers`: `2, 3`; `lr`: `0.0001, 0.0003`; `gamma`: `0.95, 0.96`):
 
 ```bash
 uv run --locked sigenfo tune grid linear-q --output runs/tune-linear-q
+uv run --locked sigenfo tune grid q-network --output runs/tune-q-network
 ```
 
 Grid kustom lewat `--grid` (dapat diulang) atau `--grid-file`:
@@ -87,7 +109,7 @@ uv run pytest
 
 ## Memakai Model di Web (Lokal / Dev)
 
-Setelah training atau tuning selesai, salin `model.json` ke `webstack/public/models/model.json`, lalu jalankan dev server web:
+Setelah training atau tuning selesai (baik `linear-q` maupun `q-network`), salin `model.json` ke `webstack/public/models/model.json`, lalu jalankan dev server web:
 
 ```bash
 mkdir -p ../webstack/public/models
@@ -111,7 +133,7 @@ sigenfo/
 ├── common/      # Util murni (JSON/JSONL/SHA-256)
 ├── game/        # Environment PettingZoo, board, episode AEC, fitur, policy baseline
 ├── evaluation/  # Benchmark frozen-policy terhadap random & heuristic
-├── schemes/     # Kontrak TrainingScheme, registry, dan implementasi (linear_q/)
+├── schemes/     # Kontrak TrainingScheme, registry, dan implementasi (linear_q/, q_network/)
 ├── tuning/      # Kontrak TuningStrategy, registry, dan strategi (grid.py)
 ├── runners/     # Runner training, tuning study, checkpoint, dan terminal play
 └── cli/         # Parser dan dispatch perintah CLI
