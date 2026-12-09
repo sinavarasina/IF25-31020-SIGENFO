@@ -4,7 +4,7 @@ import { newSession, playMove } from '@/game/session'
 import type { Session } from '@/game/session'
 import { opponentMove } from '@/agent/opponent'
 import type { OpponentKind } from '@/agent/opponent'
-import type { Features } from '@/game/features'
+import type { ModelArtifact } from '@/model/artifact'
 
 export const THINKING_MS = 340
 
@@ -19,7 +19,7 @@ export type GameState = {
 
 export function useGame(
   opponent: OpponentKind,
-  trained: Features | null,
+  trained: ModelArtifact | null,
 ): GameState {
   const [session, setSession] = useState<Session>(() =>
     newSession(createBoard()),

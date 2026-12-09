@@ -1,8 +1,9 @@
 import { legalColumns } from '@/game/board'
 import type { Board, Player } from '@/game/board'
-import type { Features } from '@/game/features'
 import { relativeBoard } from '@/game/perspective'
 import { HEURISTIC_WEIGHTS, chooseColumn } from '@/game/policy'
+import { chooseQNetworkColumn } from '@/game/qNetworkPolicy'
+import type { ModelArtifact } from '@/model/artifact'
 
 export type OpponentKind = 'trained' | 'heuristic' | 'random'
 
@@ -19,18 +20,9 @@ export const OPPONENT_LABELS: Record<OpponentKind, string> = {
 }
 
 export const OPPONENT_HINTS: Record<OpponentKind, string> = {
-  trained: 'Bobot hasil training linear-q di train/.',
+  trained: 'Model hasil training (linear-q atau q-network) di train/.',
   heuristic: 'Bobot pembanding dari evaluation/benchmark.py.',
   random: 'Kolom legal dipilih acak.',
-}
-
-export function weightsFor(
-  kind: OpponentKind,
-  trained: Features | null,
-): Features | null {
-  if (kind === 'heuristic') return HEURISTIC_WEIGHTS
-  if (kind === 'trained') return trained
-  return null
 }
 
 /** Satu keputusan langkah dari lawan, selalu dari sudut pandang pelangkah. */
@@ -38,14 +30,29 @@ export function opponentMove(
   kind: OpponentKind,
   board: Board,
   mover: Player,
-  trained: Features | null,
+  trained: ModelArtifact | null,
   random: () => number,
 ): number {
   const legal = legalColumns(board)
   if (legal.length === 0) return -1
-  const weights = weightsFor(kind, trained)
-  if (weights === null) {
-    return legal[Math.floor(random() * legal.length)]
+  if (kind === 'heuristic') {
+    return chooseColumn(
+      HEURISTIC_WEIGHTS,
+      relativeBoard(board, mover),
+      legal,
+      random,
+    )
   }
-  return chooseColumn(weights, relativeBoard(board, mover), legal, random)
+  if (kind === 'trained' && trained !== null) {
+    if (trained.scheme === 'q-network') {
+      return chooseQNetworkColumn(trained.layers, board, mover, legal, random)
+    }
+    return chooseColumn(
+      trained.weights,
+      relativeBoard(board, mover),
+      legal,
+      random,
+    )
+  }
+  return legal[Math.floor(random() * legal.length)]
 }
