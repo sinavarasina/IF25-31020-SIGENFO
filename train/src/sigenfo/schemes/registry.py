@@ -8,11 +8,13 @@ from ..common.io import read_json
 from ..game.policies import PolicyFactory
 from .contract import TrainingScheme
 from .linear_q import LINEAR_Q_SCHEME
+from .q_network import Q_NETWORK_SCHEME
 
 DEFAULT_SCHEME = LINEAR_Q_SCHEME.name
 
 SCHEMES: dict[str, TrainingScheme[Any, Any, Any]] = {
     LINEAR_Q_SCHEME.name: LINEAR_Q_SCHEME,
+    Q_NETWORK_SCHEME.name: Q_NETWORK_SCHEME,
 }
 
 
