@@ -1,19 +1,28 @@
 import { useId } from 'react'
 import { COL_NAMES } from '@/game/board'
+import type { Player } from '@/game/board'
 import type { MoveRecord, Stats } from '@/game/session'
+import { FirstMovePicker } from './FirstMovePicker'
+import type { FirstMove } from '@/game/first-move'
 
 export type SidePanelProps = {
   name: string
   stats: Stats
   moves: MoveRecord[]
+  human: Player
+  firstMove: FirstMove
   onNameChange: (name: string) => void
+  onFirstMoveChange: (mode: FirstMove) => void
 }
 
 export function SidePanel({
   name,
   stats,
   moves,
+  human,
+  firstMove,
   onNameChange,
+  onFirstMoveChange,
 }: SidePanelProps) {
   const nameInputId = useId()
 
@@ -31,6 +40,8 @@ export function SidePanel({
           placeholder="Nama kamu (opsional)"
           onChange={(event) => onNameChange(event.target.value)}
         />
+
+        <FirstMovePicker value={firstMove} onChange={onFirstMoveChange} />
 
         <p className="label field-gap">Rekor sesi ini</p>
         <div className="stats">
@@ -65,7 +76,7 @@ export function SidePanel({
                     aria-hidden="true"
                   />
                   <span>
-                    {move.player === 1 ? name.trim() || 'Kamu' : 'AI'}
+                    {move.player === human ? name.trim() || 'Kamu' : 'AI'}
                   </span>
                   <span className="spacer">
                     kolom <span className="col">{COL_NAMES[move.column]}</span>

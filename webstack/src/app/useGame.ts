@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
-import { createBoard, legalColumns } from '@/game/board'
+import { createBoard, legalColumns, otherSide } from '@/game/board'
+import { humanSideFor } from '@/game/first-move'
+import type { FirstMove } from '@/game/first-move'
 import { newSession, playMove } from '@/game/session'
 import type { Session } from '@/game/session'
 import { opponentMove } from '@/agent/opponent'
@@ -13,42 +15,60 @@ export type GameState = {
   gameId: number
   legal: number[]
   thinking: boolean
+  /** Permainan berikutnya; pada mode otomatis sisi ikut bergantian. */
   reset: () => void
+  /** Mulai dari permainan pertama (dipakai saat lawan atau urutan diubah). */
+  restart: (mode?: FirstMove) => void
   playHuman: (column: number) => void
 }
 
 export function useGame(
   opponent: OpponentKind,
   trained: Features | null,
+  firstMove: FirstMove,
 ): GameState {
+  const [round, setRound] = useState(0)
   const [session, setSession] = useState<Session>(() =>
-    newSession(createBoard()),
+    newSession(createBoard(), humanSideFor(firstMove, 0)),
   )
   const [gameId, setGameId] = useState(0)
 
-  const reset = useCallback(() => {
-    setSession(newSession(createBoard()))
+  const start = useCallback((mode: FirstMove, nextRound: number) => {
+    setRound(nextRound)
+    setSession(newSession(createBoard(), humanSideFor(mode, nextRound)))
     setGameId((id) => id + 1)
   }, [])
 
+  const reset = useCallback(
+    () => start(firstMove, round + 1),
+    [firstMove, round, start],
+  )
+
+  const restart = useCallback(
+    (mode: FirstMove = firstMove) => start(mode, 0),
+    [firstMove, start],
+  )
+
   const playHuman = useCallback((column: number) => {
-    setSession((previous) => playMove(previous, column, 1))
+    setSession((previous) => playMove(previous, column, previous.human))
   }, [])
 
-  const agentTurn = session.status === 'playing' && session.turn === 2
+  const agentTurn =
+    session.status === 'playing' && session.turn !== session.human
 
   useEffect(() => {
     if (!agentTurn) return
     const board = session.board
+    const agent = otherSide(session.human)
     const timer = window.setTimeout(() => {
-      const column = opponentMove(opponent, board, 2, trained, Math.random)
+      const column = opponentMove(opponent, board, agent, trained, Math.random)
       if (column >= 0) {
-        setSession((previous) => playMove(previous, column, 2))
+        setSession((previous) => playMove(previous, column, agent))
       }
     }, THINKING_MS)
 
     return () => window.clearTimeout(timer)
-  }, [agentTurn, session.board, opponent, trained])
+  }, [agentTurn, session.board, session.human, opponent, trained])
 
   return {
     session,
@@ -59,6 +79,7 @@ export function useGame(
         : legalColumns(session.board),
     thinking: agentTurn,
     reset,
+    restart,
     playHuman,
   }
 }

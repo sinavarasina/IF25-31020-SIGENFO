@@ -1,16 +1,4 @@
 :root {
-  --bg: #0b1020;
-  --panel: rgba(255, 255, 255, 0.04);
-  --border: rgba(255, 255, 255, 0.1);
-  --text: #e8edf9;
-  --muted: #8b97b5;
-  --faint: #5c688a;
-  --red: #ef4444;
-  --yellow: #fbbf24;
-  --green: #22c55e;
-  --blue: #3b82f6;
-
-  color-scheme: dark;
   font-family:
     ui-sans-serif,
     system-ui,
@@ -33,8 +21,12 @@ body {
   min-height: 100%;
   color: var(--text);
   background:
-    radial-gradient(1100px 620px at 50% -10%, #1a2550 0%, transparent 60%),
-    linear-gradient(180deg, var(--bg) 0%, #080c18 100%);
+    radial-gradient(
+      1100px 620px at 50% -10%,
+      var(--page-glow) 0%,
+      transparent 60%
+    ),
+    linear-gradient(180deg, var(--bg) 0%, var(--page-base) 100%);
 }
 
 button {
@@ -43,7 +35,7 @@ button {
   font-weight: 600;
   padding: 10px 16px;
   color: var(--text);
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--btn-bg);
   border: 1px solid var(--border);
   border-radius: 10px;
   cursor: pointer;
@@ -53,7 +45,7 @@ button {
 }
 
 button:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--btn-bg-hover);
 }
 
 button:active:not(:disabled) {
@@ -81,7 +73,7 @@ input[type='text'] {
   font-size: 14px;
   padding: 10px 12px;
   color: var(--text);
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--input-bg);
   border: 1px solid var(--border);
   border-radius: 10px;
   outline: none;
@@ -99,7 +91,7 @@ input[type='text']::placeholder {
 code {
   padding: 1px 5px;
   font-size: 12px;
-  background: rgba(0, 0, 0, 0.35);
+  background: var(--code-bg);
   border: 1px solid var(--border);
   border-radius: 5px;
 }
