@@ -1,0 +1,57 @@
+/*
+ * Timpa token untuk pengguna yang sistemnya memilih tema terang.
+ * Nilai gelap di tokens.css tidak diubah, jadi tampilan gelap tetap sama.
+ */
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f4f6fb;
+    --page-glow: #dbeafe;
+    --page-base: #eef2f9;
+    --panel: rgba(15, 23, 42, 0.03);
+    --border: rgba(15, 23, 42, 0.14);
+    --text: #0f172a;
+    --muted: #556080;
+    --faint: #6f7893;
+    --red: #dc2626;
+    --yellow: #b45309;
+    --green: #15803d;
+    --blue: #2563eb;
+    --warn: #b45309;
+
+    --input-bg: #ffffff;
+    --btn-bg: rgba(15, 23, 42, 0.04);
+    --btn-bg-hover: rgba(15, 23, 42, 0.09);
+    --code-bg: rgba(15, 23, 42, 0.06);
+    --sunken: rgba(15, 23, 42, 0.04);
+    --sunken-strong: rgba(15, 23, 42, 0.05);
+    --divider: rgba(15, 23, 42, 0.08);
+    --dot-ring: rgba(15, 23, 42, 0.08);
+    --seg-active-bg: rgba(37, 99, 235, 0.14);
+    --seg-active-text: #1e40af;
+
+    --board-bg-a: #dbeafe;
+    --board-bg-b: #bfdbfe;
+    --board-border: rgba(37, 99, 235, 0.28);
+    --board-shadow: rgba(15, 23, 42, 0.16);
+    --board-inner: rgba(255, 255, 255, 0.75);
+    --cell-bg: #e2e8f0;
+    --cell-inset: rgba(15, 23, 42, 0.2);
+    --cell-inset-edge: rgba(255, 255, 255, 0.85);
+    --hover-overlay: rgba(37, 99, 235, 0.14);
+    --focus-ring: #1d4ed8;
+    --disc-win-ring: rgba(15, 23, 42, 0.8);
+    --disc-win-glow: rgba(15, 23, 42, 0.25);
+
+    --overlay: rgba(15, 23, 42, 0.45);
+    --modal-bg-a: #ffffff;
+    --modal-bg-b: #f1f5f9;
+    --modal-border: rgba(15, 23, 42, 0.14);
+    --modal-shadow: rgba(15, 23, 42, 0.25);
+    --share-msg-text: #1e3a8a;
+    --spinner-track: rgba(15, 23, 42, 0.2);
+    --spinner-head: #1d4ed8;
+
+    color-scheme: light;
+  }
+}

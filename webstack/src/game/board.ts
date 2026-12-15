@@ -8,6 +8,9 @@ export type Player = 1 | 2
 
 export const COL_NAMES = ['A', 'B', 'C', 'D', 'E', 'F', 'G'] as const
 
+/** Sisi lawan dari `player`; dipakai untuk giliran dan penentuan warna. */
+export const otherSide = (player: Player): Player => (player === 1 ? 2 : 1)
+
 const DIRECTIONS: Coord[] = [
   [0, 1],
   [1, 0],

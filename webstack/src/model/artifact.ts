@@ -1,32 +1,22 @@
 import { FEATURE_NAMES, FEATURE_VERSION } from '@/game/features'
 import type { Features } from '@/game/features'
+import { parseQNetworkArtifact } from './qNetwork'
+import type { QNetworkArtifact } from './qNetwork'
 
-export type ModelArtifact = {
+export type LinearArtifact = {
+  scheme: 'linear-q'
   episode: number
   weights: Features
 }
 
-const SUPPORTED_SCHEME = 'linear-q'
+export type ModelArtifact = LinearArtifact | QNetworkArtifact
 
 const MODEL_URLS = [
   `${import.meta.env.BASE_URL}models/model.json`,
   `${import.meta.env.BASE_URL}models/model_weights.json`,
 ] as const
 
-/**
- * Validasi artefak model linear-q setara dengan `schemes/linear_q/storage.py`:
- * tolak skema tidak didukung, versi/urutan fitur berbeda, atau bobot non-finit.
- */
-export function parseArtifact(raw: unknown): ModelArtifact {
-  if (typeof raw !== 'object' || raw === null) {
-    throw new Error('Artefak model bukan objek JSON.')
-  }
-  const data = raw as Record<string, unknown>
-  if (data.scheme !== undefined && data.scheme !== SUPPORTED_SCHEME) {
-    throw new Error(
-      `Skema model (${String(data.scheme)}) belum didukung di web.`,
-    )
-  }
+function parseLinearArtifact(data: Record<string, unknown>): LinearArtifact {
   if (data.feature_version !== FEATURE_VERSION) {
     throw new Error(
       `Versi fitur model (${String(data.feature_version)}) tidak cocok dengan web (${FEATURE_VERSION}).`,
@@ -52,7 +42,28 @@ export function parseArtifact(raw: unknown): ModelArtifact {
     throw new Error('Bobot model berisi nilai non-finit.')
   }
   const episode = Number(data.episode)
-  return { episode: Number.isFinite(episode) ? episode : 0, weights }
+  return {
+    scheme: 'linear-q',
+    episode: Number.isFinite(episode) ? episode : 0,
+    weights,
+  }
+}
+
+/**
+ * Validasi artefak model (linear-q atau q-network) setara dengan storage.py.
+ */
+export function parseArtifact(raw: unknown): ModelArtifact {
+  if (typeof raw !== 'object' || raw === null) {
+    throw new Error('Artefak model bukan objek JSON.')
+  }
+  const data = raw as Record<string, unknown>
+  if (data.scheme === 'q-network') {
+    return parseQNetworkArtifact(data)
+  }
+  if (data.scheme === undefined || data.scheme === 'linear-q') {
+    return parseLinearArtifact(data)
+  }
+  throw new Error(`Skema model (${String(data.scheme)}) belum didukung di web.`)
 }
 
 async function fetchJson(url: string): Promise<unknown | null> {
