@@ -1,8 +1,11 @@
 import { COLS, ROWS } from '@/game/board'
 import type { Board, Coord } from '@/game/board'
+import type { DiscSkinId } from '@/theme/appearance'
+import { paintDiscSkin } from './paintSkin'
 import { CARD_WIDTH } from './theme'
+import type { CardPalette } from './theme'
 
-function roundedRect(
+export function roundedRect(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
@@ -27,89 +30,70 @@ export function paintBoard(
   ctx: CanvasRenderingContext2D,
   board: Board,
   winCells: Coord[],
+  palette: CardPalette,
+  p1Skin: DiscSkinId,
+  p2Skin: DiscSkinId,
 ): number {
   const padding = 90
-  const gap = 14
+  const gap = 16
   const boardWidth = CARD_WIDTH - padding * 2
   const cell = (boardWidth - gap * (COLS - 1)) / COLS
   const boardHeight = cell * ROWS + gap * (ROWS - 1)
   const originX = padding
-  const originY = 610
+  const originY = 630
 
-  const panel = ctx.createLinearGradient(
-    0,
-    originY - 30,
-    0,
-    originY + boardHeight + 30,
-  )
-  panel.addColorStop(0, '#1e3a8a')
-  panel.addColorStop(1, '#172a63')
-  ctx.fillStyle = panel
+  ctx.fillStyle = palette.boardBg
   roundedRect(
     ctx,
-    originX - 26,
-    originY - 26,
-    boardWidth + 52,
-    boardHeight + 52,
-    34,
+    originX - 28,
+    originY - 28,
+    boardWidth + 56,
+    boardHeight + 56,
+    36,
   )
   ctx.fill()
-  ctx.strokeStyle = 'rgba(255,255,255,0.16)'
-  ctx.lineWidth = 3
-  ctx.stroke()
 
   const winners = new Set(winCells.map(([row, col]) => `${row}:${col}`))
+  const radius = cell / 2
 
   for (let row = 0; row < ROWS; row++) {
     for (let col = 0; col < COLS; col++) {
-      const cx = originX + col * (cell + gap) + cell / 2
-      const cy = originY + row * (cell + gap) + cell / 2
+      const cx = originX + col * (cell + gap) + radius
+      const cy = originY + row * (cell + gap) + radius
 
       ctx.beginPath()
-      ctx.arc(cx, cy, cell / 2, 0, Math.PI * 2)
-      ctx.fillStyle = '#0a1024'
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2)
+      ctx.fillStyle = palette.cellBg
       ctx.fill()
 
       const value = board[row][col]
       if (value === 0) continue
 
-      const disc = ctx.createRadialGradient(
-        cx - cell * 0.15,
-        cy - cell * 0.18,
-        cell * 0.05,
+      ctx.beginPath()
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2)
+      ctx.fillStyle = value === 1 ? palette.p1Color : palette.p2Color
+      ctx.fill()
+
+      paintDiscSkin(
+        ctx,
+        value === 1 ? p1Skin : p2Skin,
         cx,
         cy,
-        cell * 0.62,
+        radius,
+        palette.discInk,
       )
-      if (value === 1) {
-        disc.addColorStop(0, '#fda4a4')
-        disc.addColorStop(0.55, '#ef4444')
-        disc.addColorStop(1, '#9f1239')
-      } else {
-        disc.addColorStop(0, '#fef3c7')
-        disc.addColorStop(0.55, '#fbbf24')
-        disc.addColorStop(1, '#b45309')
-      }
-      ctx.beginPath()
-      ctx.arc(cx, cy, cell / 2 - 2, 0, Math.PI * 2)
-      ctx.fillStyle = disc
-      ctx.fill()
 
       if (!winners.has(`${row}:${col}`)) continue
       ctx.beginPath()
-      ctx.arc(cx, cy, cell / 2 - 2, 0, Math.PI * 2)
-      ctx.strokeStyle = '#ffffff'
-      ctx.lineWidth = 7
+      ctx.arc(cx, cy, radius - 4, 0, Math.PI * 2)
+      ctx.strokeStyle = palette.winRing
+      ctx.lineWidth = 8
       ctx.stroke()
-      ctx.save()
-      ctx.shadowColor = 'rgba(255,255,255,0.85)'
-      ctx.shadowBlur = 28
-      ctx.stroke()
-      ctx.restore()
       ctx.beginPath()
-      ctx.arc(cx, cy, cell * 0.14, 0, Math.PI * 2)
-      ctx.fillStyle = 'rgba(255,255,255,0.92)'
-      ctx.fill()
+      ctx.arc(cx, cy, radius - 10, 0, Math.PI * 2)
+      ctx.strokeStyle = palette.bg
+      ctx.lineWidth = 4
+      ctx.stroke()
     }
   }
 

@@ -45,7 +45,19 @@ export function resolveLocale(pref: LocalePreference): Locale {
   return pref === 'system' ? detectSystemLocale() : pref
 }
 
-export function applyDocumentLocale(locale: Locale, title: string): void {
+export function applyDocumentLocale(
+  locale: Locale,
+  title: string,
+  description: string,
+): void {
   document.documentElement.lang = locale
   document.title = title
+  const desc = document.querySelector<HTMLMetaElement>(
+    'meta[name="description"]',
+  )
+  if (desc) desc.content = description
+  const ogLocale = document.querySelector<HTMLMetaElement>(
+    'meta[property="og:locale"]',
+  )
+  if (ogLocale) ogLocale.content = locale === 'id' ? 'id_ID' : 'en_US'
 }

@@ -10,6 +10,7 @@ export const LOCALE_ORDER: readonly LocalePreference[] = ['system', 'id', 'en']
 export type CoreMessages = {
   app: {
     title: string
+    description: string
     brandMain: string
     brandNum: string
     you: string

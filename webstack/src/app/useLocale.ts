@@ -34,8 +34,8 @@ export function useLocale(): I18nState {
   const t = useMemo(() => getMessages(locale), [locale])
 
   useEffect(() => {
-    applyDocumentLocale(locale, t.app.title)
-  }, [locale, t.app.title])
+    applyDocumentLocale(locale, t.app.title, t.app.description)
+  }, [locale, t.app.title, t.app.description])
 
   const setPreference = useCallback((next: LocalePreference) => {
     writeStoredLocale(next)

@@ -2,7 +2,21 @@
 <html lang="en" data-palette="gruvbox">
   <head>
     <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
     <meta name="color-scheme" content="light dark" />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: light)"
+      content="#fbf1c7"
+    />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: dark)"
+      content="#282828"
+    />
     <script>
       try {
         var s = localStorage.getItem('sigenfo-color-scheme')
@@ -21,12 +35,90 @@
         document.documentElement.lang = l
       } catch (e) {}
     </script>
+
+    <title>SIGENFO - Connect 4 Reinforcement Learning</title>
+    <meta
+      name="description"
+      content="Play Connect 4 in your browser against trained Q-Network and Q-Learning reinforcement learning agents. Built by Informatics Engineering ITERA."
+    />
+    <meta
+      name="keywords"
+      content="Connect 4, Reinforcement Learning, Q-Network, Q-Learning, AI, Machine Learning, SIGENFO, ITERA, board game"
+    />
+    <meta
+      name="author"
+      content="SIGENFO Team - Informatics Engineering ITERA"
+    />
+    <meta name="application-name" content="SIGENFO Connect 4" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="SIGENFO" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SIGENFO Connect 4" />
+    <meta
+      property="og:title"
+      content="SIGENFO - Connect 4 Reinforcement Learning"
+    />
+    <meta
+      property="og:description"
+      content="Play Connect 4 in your browser against trained Q-Network and Q-Learning reinforcement learning agents."
+    />
+    <meta property="og:image" content="./og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="SIGENFO Connect 4 Reinforcement Learning game board preview"
+    />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="id_ID" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="SIGENFO - Connect 4 Reinforcement Learning"
+    />
+    <meta
+      name="twitter:description"
+      content="Play Connect 4 in your browser against trained Q-Network and Q-Learning reinforcement learning agents."
+    />
+    <meta name="twitter:image" content="./og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="SIGENFO Connect 4 Reinforcement Learning game board preview"
+    />
+
+    <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SIGENFO - Connect 4</title>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": ["VideoGame", "WebApplication"],
+        "name": "SIGENFO Connect 4",
+        "description": "Browser-based Connect 4 game powered by trained Q-Network and Q-Learning reinforcement learning agents.",
+        "applicationCategory": "Game",
+        "genre": ["Board Game", "Strategy"],
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires a modern browser with JavaScript enabled",
+        "inLanguage": ["en", "id"],
+        "isAccessibleForFree": true,
+        "author": {
+          "@type": "Organization",
+          "name": "SIGENFO - Informatics Engineering ITERA"
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      SIGENFO Connect 4 requires JavaScript to run the reinforcement learning
+      opponents in your browser.
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

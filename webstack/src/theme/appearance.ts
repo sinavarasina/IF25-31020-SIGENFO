@@ -65,3 +65,41 @@ export const DISC_SKINS: readonly DiscSkinId[] = [
 export function discColorToken(id: DiscColorId): string {
   return DISC_COLORS.find((c) => c.id === id)?.token ?? 'var(--c-red)'
 }
+
+export function distinctColorFor(taken: DiscColorId): DiscColorId {
+  return DISC_COLORS.find((c) => c.id !== taken)?.id ?? 'yellow'
+}
+
+export function sanitizeAppearance(raw: Partial<Appearance>): Appearance {
+  const palette = PALETTES.some((p) => p.id === raw.palette)
+    ? (raw.palette as PaletteId)
+    : DEFAULT_APPEARANCE.palette
+  const p1Color = DISC_COLORS.some((c) => c.id === raw.p1Color)
+    ? (raw.p1Color as DiscColorId)
+    : DEFAULT_APPEARANCE.p1Color
+  const rawP2 = DISC_COLORS.some((c) => c.id === raw.p2Color)
+    ? (raw.p2Color as DiscColorId)
+    : DEFAULT_APPEARANCE.p2Color
+  const p2Color = rawP2 === p1Color ? distinctColorFor(p1Color) : rawP2
+  const p1Skin = DISC_SKINS.includes(raw.p1Skin as DiscSkinId)
+    ? (raw.p1Skin as DiscSkinId)
+    : DEFAULT_APPEARANCE.p1Skin
+  const p2Skin = DISC_SKINS.includes(raw.p2Skin as DiscSkinId)
+    ? (raw.p2Skin as DiscSkinId)
+    : DEFAULT_APPEARANCE.p2Skin
+  const bool = (value: unknown, fallback: boolean) =>
+    typeof value === 'boolean' ? value : fallback
+  return {
+    palette,
+    p1Color,
+    p2Color,
+    p1Skin,
+    p2Skin,
+    showMoveLog: bool(raw.showMoveLog, DEFAULT_APPEARANCE.showMoveLog),
+    showScore: bool(raw.showScore, DEFAULT_APPEARANCE.showScore),
+    showColumnHints: bool(
+      raw.showColumnHints,
+      DEFAULT_APPEARANCE.showColumnHints,
+    ),
+  }
+}

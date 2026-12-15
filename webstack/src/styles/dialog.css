@@ -49,73 +49,6 @@ dialog.sheet::backdrop {
   gap: 14px;
 }
 
-.result-head {
-  text-align: center;
-}
-
-.result-title {
-  margin: 0 0 4px;
-  font-size: 22px;
-  font-weight: 800;
-}
-
-.result-title.win {
-  color: var(--green);
-}
-
-.result-title.lose {
-  color: var(--red);
-}
-
-.result-title.draw {
-  color: var(--muted);
-}
-
-.result-sub {
-  margin: 0;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  text-align: center;
-}
-
-.stat-box {
-  padding: 8px 6px;
-  background: var(--input-bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-}
-
-.stat-box strong {
-  display: block;
-  font-size: 18px;
-  font-variant-numeric: tabular-nums;
-}
-
-.stat-box span {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.stat-box.win strong {
-  color: var(--green);
-}
-
-.stat-box.lose strong {
-  color: var(--red);
-}
-
 .sheet-actions {
   display: flex;
   flex-direction: column;
@@ -127,13 +60,8 @@ dialog.sheet::backdrop {
   padding: 10px 14px;
 }
 
-.share-msg {
-  display: block;
-  margin: 0;
-  padding: 8px 10px;
-  font-size: 12px;
-  color: var(--text);
-  background: var(--input-bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+.sheet-actions .share-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }

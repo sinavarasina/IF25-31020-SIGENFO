@@ -2,7 +2,9 @@ import type { CoreMessages } from './coreTypes'
 
 export const EN_CORE: CoreMessages = {
   app: {
-    title: 'SIGENFO - Connect 4',
+    title: 'SIGENFO - Connect 4 Reinforcement Learning',
+    description:
+      'Play Connect 4 in your browser against trained Q-Network and Q-Learning reinforcement learning agents. Built by Informatics Engineering ITERA.',
     brandMain: 'Connect',
     brandNum: '4',
     you: 'You',

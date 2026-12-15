@@ -23,6 +23,18 @@ export function resolveScheme(override: ColorSchemeOverride): ResolvedScheme {
   return override ?? systemScheme()
 }
 
+export function syncThemeColorMeta(): void {
+  const bg = getComputedStyle(document.documentElement)
+    .getPropertyValue('--bg')
+    .trim()
+  if (!bg) return
+  document
+    .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+    .forEach((meta) => {
+      meta.content = bg
+    })
+}
+
 export function applyColorScheme(override: ColorSchemeOverride): void {
   const meta = document.querySelector<HTMLMetaElement>(
     'meta[name="color-scheme"]',
@@ -30,6 +42,7 @@ export function applyColorScheme(override: ColorSchemeOverride): void {
   const content = override ?? 'light dark'
   if (meta) meta.content = content
   document.documentElement.dataset.scheme = resolveScheme(override)
+  syncThemeColorMeta()
 }
 
 export function toggleStoredScheme(

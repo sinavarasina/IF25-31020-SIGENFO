@@ -28,7 +28,14 @@ export function App() {
     i18n.t,
   )
   const game = useGame(opp.active, opp.artifact, profile.firstMove)
-  const share = useShare(game.session, profile.name, profile.stats, i18n.t)
+  const share = useShare({
+    session: game.session,
+    name: profile.name,
+    opponentLabel: opp.label,
+    stats: profile.stats,
+    appearance: ui.appearance,
+    t: i18n.t,
+  })
   const [sheet, setSheet] = useState<ActiveSheet>(null)
   const [dismissedGameId, setDismissedGameId] = useState<number | null>(null)
   const recordedGameId = useRef<number | null>(null)

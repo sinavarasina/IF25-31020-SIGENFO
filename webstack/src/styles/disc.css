@@ -2,6 +2,7 @@
 .disc-chip {
   position: relative;
   border-radius: 50%;
+  overflow: hidden;
   display: inline-grid;
   place-items: center;
   background: var(--disc-color);
@@ -37,17 +38,27 @@
   display: block;
 }
 
-.disc.win {
-  box-shadow: inset 0 0 0 3px var(--disc-win-ring);
+.disc.last {
+  filter: brightness(1.08);
+}
+
+.disc.last::after,
+.disc.win::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
 }
 
 .disc.last::after {
-  content: '';
-  position: absolute;
-  width: 22%;
-  height: 22%;
-  border-radius: 50%;
-  background: var(--disc-win-ring);
+  box-shadow: inset 0 0 0 3px var(--disc-win-ring);
+}
+
+.disc.win::after {
+  box-shadow:
+    inset 0 0 0 4px var(--disc-win-ring),
+    inset 0 0 0 6px var(--bg);
 }
 
 @keyframes drop {

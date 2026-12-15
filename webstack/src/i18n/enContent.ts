@@ -7,6 +7,7 @@ export const EN_CONTENT: ContentMessages = {
     player1: 'Player 1',
     player2: 'Player 2',
     colorAria: (title) => `${title} color`,
+    colorTaken: (owner) => `Used by ${owner}`,
     skinAria: (title) => `${title} skin`,
     uiPrefs: 'UI Display',
     showMoveLog: 'Move history on main screen',
@@ -61,6 +62,8 @@ export const EN_CONTENT: ContentMessages = {
     playAgain: 'Play again',
     preparing: 'Preparing...',
     share: 'Share result',
+    copy: 'Copy',
+    download: 'Save PNG',
   },
   board: {
     cellEmpty: (row, col) => `Row ${row} column ${col}, empty`,
@@ -88,11 +91,13 @@ export const EN_CONTENT: ContentMessages = {
       lose: 'This Connect 4 RL agent is tough to beat. Think you can do better?',
       draw: 'Played Connect 4 until the board filled up — draw!',
     },
-    downloaded:
-      'Image saved to Downloads. Open Instagram, choose Story, and add it from your gallery.',
+    downloaded: 'Result image saved as PNG.',
     shared: 'Shared successfully.',
+    copiedImage: 'Result image copied to clipboard.',
+    copiedText: 'Match summary copied to clipboard.',
     failed: 'Could not generate result image. Please try again.',
-    cardKicker: 'CONNECT 4  ·  REINFORCEMENT LEARNING',
+    cardKicker: 'SIGENFO  ·  CONNECT 4',
+    cardMeta: (opponent, moves) => `vs ${opponent} · ${moves} moves`,
     cardNotes: {
       win: 'Connected four discs before the AI.',
       lose: 'The AI connected four first. Try again!',
@@ -103,6 +108,8 @@ export const EN_CONTENT: ContentMessages = {
     cardDraw: 'DRAW',
     cardCta: 'Can you beat the AI?',
     cardFooter: 'Machine Learning Project · Informatics Engineering ITERA',
+    textSummary: (title, opponent, moves, stats) =>
+      `SIGENFO Connect 4 — ${title} vs ${opponent} (${moves} moves) · ${stats.win}W/${stats.lose}L/${stats.draw}D`,
     fileName: 'sigenfo-result.png',
     shareTitle: 'SIGENFO Connect 4',
     canvasUnsupported: 'Canvas is not supported by this browser.',

@@ -54,6 +54,8 @@ export function CustomizeDialog({
         player={1}
         title={t.customize.player1}
         color={appearance.p1Color}
+        blockedColor={appearance.p2Color}
+        blockedOwner={t.customize.player2}
         skin={appearance.p1Skin}
         onColor={(p1Color) => onUpdate({ p1Color })}
         onSkin={(p1Skin) => onUpdate({ p1Skin })}
@@ -62,6 +64,8 @@ export function CustomizeDialog({
         player={2}
         title={t.customize.player2}
         color={appearance.p2Color}
+        blockedColor={appearance.p1Color}
+        blockedOwner={t.customize.player1}
         skin={appearance.p2Skin}
         onColor={(p2Color) => onUpdate({ p2Color })}
         onSkin={(p2Skin) => onUpdate({ p2Skin })}

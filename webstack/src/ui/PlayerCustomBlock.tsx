@@ -9,6 +9,8 @@ export type PlayerCustomBlockProps = {
   player: Player
   title: string
   color: DiscColorId
+  blockedColor: DiscColorId
+  blockedOwner: string
   skin: DiscSkinId
   onColor: (id: DiscColorId) => void
   onSkin: (id: DiscSkinId) => void
@@ -18,6 +20,8 @@ export function PlayerCustomBlock({
   player,
   title,
   color,
+  blockedColor,
+  blockedOwner,
   skin,
   onColor,
   onSkin,
@@ -33,14 +37,23 @@ export function PlayerCustomBlock({
       <menu className="swatch-row" aria-label={t.customize.colorAria(title)}>
         {DISC_COLORS.map((item) => {
           const label = t.customize.colors[item.id]
+          const blocked = item.id === blockedColor
+          const tip = blocked ? t.customize.colorTaken(blockedOwner) : label
+          const cls =
+            color === item.id
+              ? 'swatch active'
+              : blocked
+                ? 'swatch blocked'
+                : 'swatch'
           return (
             <li key={item.id}>
               <button
                 type="button"
-                className={color === item.id ? 'swatch active' : 'swatch'}
-                aria-label={label}
+                className={cls}
+                disabled={blocked}
+                aria-label={tip}
                 aria-pressed={color === item.id}
-                title={label}
+                title={tip}
                 style={{ '--swatch-bg': item.token } as CSSProperties}
                 onClick={() => onColor(item.id)}
               />

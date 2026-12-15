@@ -80,10 +80,12 @@ export function AppDialogs(props: AppDialogsProps) {
           result={status as GameResult}
           name={profile.name}
           stats={profile.stats}
-          sharing={share.sharing}
+          sharing={share.busy}
           message={share.message}
           onReplay={props.onReplay}
           onShare={share.share}
+          onCopy={share.copy}
+          onDownload={share.download}
           onClose={props.onDismissResult}
         />
       )}

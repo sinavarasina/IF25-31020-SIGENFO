@@ -13,6 +13,8 @@ export type ResultModalProps = {
   message: string
   onReplay: () => void
   onShare: () => void
+  onCopy: () => void
+  onDownload: () => void
   onClose: () => void
 }
 
@@ -52,6 +54,14 @@ export function ResultModal(props: ResultModalProps) {
         <li>
           <button type="button" onClick={props.onShare} disabled={sharing}>
             {sharing ? t.result.preparing : t.result.share}
+          </button>
+        </li>
+        <li className="share-row">
+          <button type="button" onClick={props.onCopy} disabled={sharing}>
+            {t.result.copy}
+          </button>
+          <button type="button" onClick={props.onDownload} disabled={sharing}>
+            {t.result.download}
           </button>
         </li>
       </menu>
