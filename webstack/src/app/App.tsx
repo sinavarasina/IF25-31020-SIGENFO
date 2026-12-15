@@ -16,10 +16,10 @@ export function App() {
   const profile = useProfile()
   const model = useTrainedModel()
   const preferred: OpponentKind =
-    profile.opponent ?? (model.weights ? 'trained' : 'heuristic')
+    profile.opponent ?? (model.artifact ? 'trained' : 'heuristic')
   const active: OpponentKind =
-    preferred === 'trained' && !model.weights ? 'heuristic' : preferred
-  const game = useGame(active, model.weights)
+    preferred === 'trained' && !model.artifact ? 'heuristic' : preferred
+  const game = useGame(active, model.artifact)
   const share = useShare(game.session, profile.name, profile.stats)
   const [dismissedGameId, setDismissedGameId] = useState<number | null>(null)
   const recordedGameId = useRef<number | null>(null)
@@ -62,7 +62,7 @@ export function App() {
         </div>
         <div className="badge" title={OPPONENT_HINTS[active]}>
           <span
-            className={`dot ${model.weights ? active : 'missing'}`}
+            className={`dot ${model.artifact ? active : 'missing'}`}
             aria-hidden="true"
           />
           {model.loading ? 'Memuat model' : OPPONENT_LABELS[active]}
@@ -92,7 +92,7 @@ export function App() {
             </button>
             <OpponentPicker
               value={active}
-              trained={model.weights !== null}
+              trained={model.artifact !== null}
               onChange={chooseOpponent}
             />
           </div>
@@ -109,7 +109,8 @@ export function App() {
       <footer className="foot">
         <OpponentNote
           value={preferred}
-          trained={model.weights !== null}
+          trained={model.artifact !== null}
+          scheme={model.artifact?.scheme ?? null}
           episode={model.episode}
           error={model.error}
           stats={profile.stats}

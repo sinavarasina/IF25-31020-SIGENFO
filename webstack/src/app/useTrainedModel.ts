@@ -1,21 +1,21 @@
 import { useEffect, useState } from 'react'
 import { loadArtifact } from '@/model/artifact'
-import type { Features } from '@/game/features'
+import type { ModelArtifact } from '@/model/artifact'
 
 export type TrainedModel = {
-  weights: Features | null
+  artifact: ModelArtifact | null
   episode: number | null
   error: string
   loading: boolean
 }
 
 /**
- * Artefak model diambil sekali dari `public/models/model_weights.json`.
+ * Artefak model diambil sekali dari `public/models/model.json` (atau fallback).
  * Bila belum ada, UI tetap jalan dengan lawan heuristik/acak.
  */
 export function useTrainedModel(): TrainedModel {
   const [state, setState] = useState<TrainedModel>({
-    weights: null,
+    artifact: null,
     episode: null,
     error: '',
     loading: true,
@@ -28,7 +28,7 @@ export function useTrainedModel(): TrainedModel {
         const artifact = await loadArtifact()
         if (cancelled) return
         setState({
-          weights: artifact?.weights ?? null,
+          artifact,
           episode: artifact?.episode ?? null,
           error: '',
           loading: false,
@@ -36,7 +36,7 @@ export function useTrainedModel(): TrainedModel {
       } catch (error) {
         if (cancelled) return
         setState({
-          weights: null,
+          artifact: null,
           episode: null,
           error: (error as Error).message,
           loading: false,

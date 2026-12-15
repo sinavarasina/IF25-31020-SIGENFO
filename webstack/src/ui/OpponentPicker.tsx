@@ -49,6 +49,7 @@ export function OpponentPicker({
 export type OpponentNoteProps = {
   value: OpponentKind
   trained: boolean
+  scheme: string | null
   episode: number | null
   error: string
   stats: Stats
@@ -57,6 +58,7 @@ export type OpponentNoteProps = {
 export function OpponentNote({
   value,
   trained,
+  scheme,
   episode,
   error,
   stats,
@@ -65,11 +67,12 @@ export function OpponentNote({
     return <p className="note warn">{error}</p>
   }
   if (value === 'trained' && trained) {
+    const label = scheme ? ` ${scheme}` : ''
     const from = episode ? ` (episode ${episode})` : ''
     return (
       <p className="note">
-        Lawan memakai bobot hasil training{from} dari <code>train/</code>,
-        dihitung di browser.
+        Lawan memakai model{label} hasil training{from} dari <code>train/</code>
+        , dihitung di browser.
       </p>
     )
   }
