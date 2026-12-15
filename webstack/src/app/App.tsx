@@ -3,6 +3,7 @@ import type { OpponentKind } from '@/agent/opponent'
 import { resolveActiveOpponent } from '@/app/resolveOpponent'
 import { useAppearance } from '@/app/useAppearance'
 import { useGame } from '@/app/useGame'
+import { useLeaderboard } from '@/app/useLeaderboard'
 import { useLocale } from '@/app/useLocale'
 import { useProfile } from '@/app/useProfile'
 import { useShare } from '@/app/useShare'
@@ -28,6 +29,13 @@ export function App() {
     i18n.t,
   )
   const game = useGame(opp.active, opp.artifact, profile.firstMove)
+  const leaderboard = useLeaderboard({
+    gameId: game.gameId,
+    session: game.session,
+    name: profile.name,
+    activeOpponent: opp.active,
+    selectedModel: opp.selectedModel,
+  })
   const share = useShare({
     session: game.session,
     name: profile.name,
@@ -40,14 +48,9 @@ export function App() {
   const [dismissedGameId, setDismissedGameId] = useState<number | null>(null)
   const recordedGameId = useRef<number | null>(null)
 
-  const nextGame = () => {
-    game.reset()
-    share.clear()
-    setDismissedGameId(null)
-  }
-
-  const startFresh = (mode: FirstMove) => {
-    game.restart(mode)
+  const startFresh = (mode?: FirstMove) => {
+    if (mode) game.restart(mode)
+    else game.reset()
     share.clear()
     setDismissedGameId(null)
   }
@@ -83,7 +86,7 @@ export function App() {
         opponentLabel={opp.label}
         loadingModel={model.loading}
         scheme={ui.resolvedScheme}
-        onRestart={nextGame}
+        onRestart={() => startFresh()}
         onOpenSetup={() => setSheet('setup')}
         onOpenCustomize={() => setSheet('customize')}
         onOpenStats={() => setSheet('stats')}
@@ -110,12 +113,13 @@ export function App() {
         model={model}
         ui={ui}
         game={game}
+        leaderboard={leaderboard}
         share={share}
         opp={opp}
         onOpponentChange={chooseOpponent}
         onModelChange={chooseTrainedModel}
         onFirstMoveChange={chooseFirstMove}
-        onReplay={nextGame}
+        onReplay={() => startFresh()}
       />
     </I18nProvider>
   )

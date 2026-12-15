@@ -71,19 +71,9 @@ export const EN_CONTENT: ContentMessages = {
       `Row ${row} column ${col}, ${color} disc`,
   },
   notes: {
-    loadError:
-      'Failed to load model artifact from public/models/. Falling back to heuristic opponent.',
-    trainedLead: (model, episode) =>
-      `Opponent uses trained${model} model${episode} from `,
-    trainedTail: ', evaluated in your browser.',
-    missingLead: 'No model artifact found. Run training and copy ',
-    missingOr: ' or ',
-    missingTo: ' to ',
-    missingTail: ', then reload. Using heuristic opponent for now.',
-    heuristicLead: 'Opponent uses benchmark weights from ',
-    heuristicTail: (stats) =>
-      `, not a trained model. Current record: ${stats.win}W / ${stats.lose}L / ${stats.draw}D.`,
-    random: 'Opponent picks legal columns at random. Useful as a lower bound.',
+    unavailable: 'Trained model is unavailable. Using heuristic opponent.',
+    heuristic: 'Uses built-in heuristic strategy.',
+    random: 'Picks legal columns at random.',
   },
   share: {
     captions: {

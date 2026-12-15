@@ -71,6 +71,18 @@ export type CoreMessages = {
   models: {
     labels: Record<TrainedModelId, string>
     episodeShort: (episode: number) => string
-    episodeFull: (episode: number) => string
+  }
+  leaderboard: {
+    tabStats: string
+    tabTop10: string
+    title: string
+    rankCol: string
+    playerCol: string
+    scoreCol: string
+    qnetCol: string
+    pts: string
+    empty: string
+    rankedHint: string
+    offlineHint: string
   }
 }

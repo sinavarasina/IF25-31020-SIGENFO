@@ -16,15 +16,25 @@ export type CatalogResult = {
 }
 
 const BASE = `${import.meta.env.BASE_URL}models/`
+const API_BASE =
+  (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(
+    /\/$/,
+    '',
+  ) ?? ''
 
 export const MODEL_CATALOG: readonly ModelCatalogEntry[] = [
   {
     id: 'q-network',
-    urls: [`${BASE}q-network.json`, `${BASE}model.json`],
+    urls: [
+      `${API_BASE}/api/models?id=q-network`,
+      `${BASE}q-network.json`,
+      `${BASE}model.json`,
+    ],
   },
   {
     id: 'linear-q',
     urls: [
+      `${API_BASE}/api/models?id=linear-q`,
       `${BASE}linear-q.json`,
       `${BASE}model_weights.json`,
       `${BASE}model.json`,

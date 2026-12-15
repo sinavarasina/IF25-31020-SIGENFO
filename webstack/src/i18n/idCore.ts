@@ -44,7 +44,7 @@ export const ID_CORE: CoreMessages = {
     title: 'Pengaturan Permainan',
     opponent: 'Lawan',
     model: 'Model',
-    modelUnavailable: 'Belum ada artefak model di public/models/',
+    modelUnavailable: 'Model terlatih belum tersedia',
     firstMove: 'Jalan dulu',
     playerName: 'Nama Pemain',
     playerNamePlaceholder: 'Opsional',
@@ -57,8 +57,8 @@ export const ID_CORE: CoreMessages = {
       random: 'Acak',
     },
     hints: {
-      trained: 'Model hasil training (Q-Network atau Q-Learning) di train/.',
-      heuristic: 'Bobot pembanding dari evaluation/benchmark.py.',
+      trained: 'Bermain melawan model reinforcement learning terlatih.',
+      heuristic: 'Bermain melawan lawan heuristik berbasis aturan.',
       random: 'Kolom legal dipilih secara acak.',
     },
   },
@@ -92,6 +92,20 @@ export const ID_CORE: CoreMessages = {
       'linear-q': 'Q-Learning',
     },
     episodeShort: (episode) => ` (ep ${episode})`,
-    episodeFull: (episode) => ` (episode ${episode})`,
+  },
+  leaderboard: {
+    tabStats: 'Statistikku',
+    tabTop10: 'Top 10',
+    title: 'Papan Peringkat Top 10',
+    rankCol: '#',
+    playerCol: 'Pemain',
+    scoreCol: 'Poin',
+    qnetCol: 'Q-Net',
+    pts: 'poin',
+    empty: 'Belum ada skor peringkat.',
+    rankedHint:
+      'Kalahkan Q-Network (+3) atau Q-Learning (+1) untuk poin peringkat.',
+    offlineHint:
+      'Menampilkan snapshot lokal. Hubungkan online untuk mengirim skor.',
   },
 }

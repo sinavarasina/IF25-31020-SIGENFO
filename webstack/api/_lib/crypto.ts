@@ -1,0 +1,29 @@
+import { createHash } from 'node:crypto'
+
+export function sha256Hex(input: string): string {
+  return createHash('sha256').update(input, 'utf-8').digest('hex')
+}
+
+export function hashPlayerId(clientUuid: string): string {
+  const salt = process.env.SERVER_SALT ?? 'sigenfo-default-salt'
+  return sha256Hex(`${salt}:${clientUuid.trim()}`)
+}
+
+export function isValidClientUuid(raw: unknown): raw is string {
+  if (typeof raw !== 'string') return false
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+    raw.trim(),
+  )
+}
+
+export function sanitizeDisplayName(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null
+  const cleaned = raw
+    .replace(/[\p{Cc}<>`]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 24)
+  if (!cleaned) return null
+  if (/^anonymous#\d+$/i.test(cleaned)) return null
+  return cleaned
+}

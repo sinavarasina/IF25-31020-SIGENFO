@@ -1,7 +1,6 @@
 import { useId } from 'react'
 import type { OpponentKind } from '@/agent/opponent'
 import type { FirstMove } from '@/game/first-move'
-import type { Stats } from '@/game/session'
 import { useI18n } from '@/i18n/context'
 import type {
   LoadedModelMap,
@@ -27,9 +26,7 @@ export type SetupDialogProps = {
   selectedModel: TrainedModelId | null
   availableModels: readonly ModelCatalogEntry[]
   models: LoadedModelMap
-  episode: number | null
   modelHasError: boolean
-  stats: Stats
   onOpponentChange: (kind: OpponentKind) => void
   onModelChange: (id: TrainedModelId) => void
 }
@@ -57,10 +54,7 @@ export function SetupDialog(props: SetupDialogProps) {
         <OpponentNote
           value={props.preferredOpponent}
           trained={props.trained}
-          scheme={props.selectedModel}
-          episode={props.episode}
           hasError={props.modelHasError}
-          stats={props.stats}
         />
       </section>
 

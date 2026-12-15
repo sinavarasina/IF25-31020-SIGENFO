@@ -4,6 +4,7 @@ from argparse import ArgumentParser
 from dataclasses import fields
 from pathlib import Path
 
+from ..continual.cli import add_continual_subcommands
 from ..game.environment import default_environment_path
 from ..schemes.contract import RunConfig
 from ..schemes.registry import list_schemes
@@ -95,4 +96,5 @@ def build_parser() -> ArgumentParser:
     play_cmd.add_argument("--side", choices=("first", "second"), default="first")
     play_cmd.add_argument("--seed", type=int, default=None, help="Model tie-break seed")
 
+    add_continual_subcommands(commands, env_parent)
     return parser

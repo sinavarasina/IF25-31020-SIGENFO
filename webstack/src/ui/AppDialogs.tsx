@@ -1,6 +1,7 @@
 import type { ActiveOpponentState } from '@/app/resolveOpponent'
 import type { AppearanceState } from '@/app/useAppearance'
 import type { GameState } from '@/app/useGame'
+import type { LeaderboardState } from '@/app/useLeaderboard'
 import type { Profile } from '@/app/useProfile'
 import type { ShareState } from '@/app/useShare'
 import type { TrainedModels } from '@/app/useTrainedModel'
@@ -24,6 +25,7 @@ export type AppDialogsProps = {
   model: TrainedModels
   ui: AppearanceState
   game: GameState
+  leaderboard: LeaderboardState
   share: ShareState
   opp: ActiveOpponentState
   onOpponentChange: (kind: OpponentKind) => void
@@ -33,7 +35,7 @@ export type AppDialogsProps = {
 }
 
 export function AppDialogs(props: AppDialogsProps) {
-  const { profile, model, ui, game, share, opp } = props
+  const { profile, model, ui, game, leaderboard, share, opp } = props
   const { status } = game.session
   const trained = opp.selectedModel !== null
 
@@ -52,9 +54,7 @@ export function AppDialogs(props: AppDialogsProps) {
         selectedModel={opp.selectedModel}
         availableModels={model.available}
         models={model.models}
-        episode={opp.artifact?.episode ?? null}
         modelHasError={model.hasError}
-        stats={profile.stats}
         onOpponentChange={props.onOpponentChange}
         onModelChange={props.onModelChange}
       />
@@ -72,6 +72,7 @@ export function AppDialogs(props: AppDialogsProps) {
         moves={game.session.moves}
         human={game.session.human}
         appearance={ui.appearance}
+        leaderboard={leaderboard}
         onClose={props.onCloseSheet}
       />
       {status !== 'playing' && (

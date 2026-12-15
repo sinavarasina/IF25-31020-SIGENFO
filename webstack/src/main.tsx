@@ -13,6 +13,7 @@ import '@/styles/dialog.css'
 import '@/styles/result.css'
 import '@/styles/customize.css'
 import '@/styles/log.css'
+import '@/styles/leaderboard.css'
 import '@/styles/responsive.css'
 
 createRoot(document.getElementById('root')!).render(
