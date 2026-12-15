@@ -1,24 +1,26 @@
 .model-field {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .model-select {
+  width: 100%;
   font: inherit;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--text);
   background: var(--input-bg);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 8px;
   padding: 8px 12px;
-  min-height: 36px;
+  min-height: 38px;
   cursor: pointer;
 }
 
 .model-select:hover {
-  background: var(--btn-bg-hover);
+  border-color: var(--border-strong);
 }
 
 .model-select:focus-visible {
@@ -35,16 +37,16 @@
   .model-select {
     display: inline-flex;
     align-items: center;
+    justify-content: space-between;
     gap: 8px;
   }
 
   .model-select::picker(select) {
-    background: var(--modal-bg-a);
+    background: var(--surface);
     color: var(--text);
-    border: 1px solid var(--modal-border);
-    border-radius: 10px;
+    border: 2px solid var(--border-strong);
+    border-radius: 8px;
     padding: 4px;
-    box-shadow: 0 12px 28px var(--modal-shadow);
   }
 
   .model-select::picker-icon {
@@ -53,7 +55,7 @@
 
   .model-select option {
     padding: 8px 10px;
-    border-radius: 7px;
+    border-radius: 6px;
     color: var(--text);
     cursor: pointer;
   }

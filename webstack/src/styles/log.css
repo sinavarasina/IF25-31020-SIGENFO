@@ -1,0 +1,48 @@
+.log {
+  max-height: 220px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  list-style: none;
+}
+
+.inline-log .log {
+  max-height: none;
+  flex: 1;
+  min-height: 0;
+}
+
+.log li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.inline-log .log li {
+  padding: 4px 0;
+  border-bottom: 0;
+}
+
+.log li:last-child {
+  border-bottom: 0;
+}
+
+.log .col {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.log .spacer {
+  margin-left: auto;
+}
+
+.empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--faint);
+}

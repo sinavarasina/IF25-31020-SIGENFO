@@ -1,69 +1,56 @@
-import type { ReactNode } from 'react'
 import { otherSide } from '@/game/board'
 import type { Player } from '@/game/board'
 import type { Status } from '@/game/session'
+import type { Appearance } from '@/theme/appearance'
+import { DiscPiece } from './DiscPiece'
 
 export type StatusBarProps = {
   status: Status
   turn: Player
   human: Player
   thinking: boolean
-  opponentLabel: string
+  appearance: Appearance
 }
-
-/** Warna chip mengikuti sisi papan: player 1 merah, player 2 kuning. */
-const chipClass = (player: Player): string =>
-  player === 1 ? 'chip red' : 'chip yellow'
 
 export function StatusBar({
   status,
   turn,
   human,
   thinking,
-  opponentLabel,
+  appearance,
 }: StatusBarProps) {
   const agent = otherSide(human)
-  let text: ReactNode = (
-    <>
-      <span className={chipClass(human)} aria-hidden="true" /> Giliranmu
-    </>
-  )
-  let note = 'Pilih kolom, lalu disc jatuh ke bawah.'
+  const skinOf = (player: Player) =>
+    player === 1 ? appearance.p1Skin : appearance.p2Skin
+
+  let activePlayer: Player | null = human
+  let label = 'Giliranmu'
 
   if (status === 'win') {
-    text = (
-      <>
-        <span className={chipClass(human)} aria-hidden="true" /> Kamu menang
-      </>
-    )
-    note = 'Empat disc sejajar.'
+    activePlayer = human
+    label = 'Kamu menang'
   } else if (status === 'lose') {
-    text = (
-      <>
-        <span className={chipClass(agent)} aria-hidden="true" /> AI menang
-      </>
-    )
-    note = 'Empat disc sejajar untuk AI.'
+    activePlayer = agent
+    label = 'AI menang'
   } else if (status === 'draw') {
-    text = <>Seri</>
-    note = 'Papan penuh tanpa pemenang.'
+    activePlayer = null
+    label = 'Seri'
   } else if (turn === agent) {
-    text = (
-      <>
-        <span className={chipClass(agent)} aria-hidden="true" /> AI sedang
-        berpikir
-      </>
-    )
-    note = `Lawan: ${opponentLabel}`
+    activePlayer = agent
+    label = 'AI berpikir'
   }
 
   return (
-    <div className="status" role="status" aria-live="polite">
-      <div className="status-text">
-        {text}
-        {thinking && <span className="spinner" aria-hidden="true" />}
-      </div>
-      <div className="status-note">{note}</div>
+    <div className="status-text" role="status" aria-live="polite">
+      {activePlayer !== null && (
+        <DiscPiece
+          player={activePlayer}
+          skin={skinOf(activePlayer)}
+          variant="chip"
+        />
+      )}
+      <span>{label}</span>
+      {thinking && <span className="spinner" aria-hidden="true" />}
     </div>
   )
 }

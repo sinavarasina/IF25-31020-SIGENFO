@@ -5,8 +5,6 @@
     -apple-system,
     'Segoe UI',
     Roboto,
-    'Helvetica Neue',
-    Arial,
     sans-serif;
   -webkit-font-smoothing: antialiased;
 }
@@ -18,70 +16,93 @@
 html,
 body {
   margin: 0;
-  min-height: 100%;
+  min-height: 100dvh;
   color: var(--text);
-  background:
-    radial-gradient(
-      1100px 620px at 50% -10%,
-      var(--page-glow) 0%,
-      transparent 60%
-    ),
-    linear-gradient(180deg, var(--bg) 0%, var(--page-base) 100%);
+  background: var(--bg);
 }
 
 button {
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
-  padding: 10px 16px;
+  padding: 8px 14px;
   color: var(--text);
   background: var(--btn-bg);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 8px;
   cursor: pointer;
-  transition:
-    background 0.15s ease,
-    transform 0.06s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.12s ease;
 }
 
 button:hover:not(:disabled) {
   background: var(--btn-bg-hover);
 }
 
-button:active:not(:disabled) {
-  transform: translateY(1px);
+button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 button:disabled {
   cursor: not-allowed;
-  opacity: 0.4;
+  opacity: 0.45;
 }
 
 button.primary {
-  color: #fff;
-  background: linear-gradient(180deg, #3b82f6, #2563eb);
-  border-color: var(--blue);
+  color: var(--accent-text);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 button.primary:hover:not(:disabled) {
-  background: linear-gradient(180deg, #4f8ef8, #2f6ff0);
+  filter: brightness(1.06);
+  background: var(--accent);
+}
+
+/* Tombol flat tanpa border pada layar game utama */
+.topbar button.icon-btn,
+.topbar button.pill,
+.hud button.pill {
+  border: 0;
+  background: var(--surface);
+}
+
+.topbar button.icon-btn {
+  padding: 8px;
+  min-width: 38px;
+  min-height: 38px;
+}
+
+.topbar button.icon-btn.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.sheet-head button.icon-btn {
+  padding: 6px;
+  min-width: 32px;
+  min-height: 32px;
+  background: var(--surface);
 }
 
 input[type='text'] {
   width: 100%;
   font: inherit;
   font-size: 14px;
-  padding: 10px 12px;
+  padding: 9px 12px;
   color: var(--text);
   background: var(--input-bg);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  outline: none;
+  border-radius: 8px;
 }
 
-input[type='text']:focus {
-  border-color: var(--blue);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+input[type='text']:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
 }
 
 input[type='text']::placeholder {
@@ -93,5 +114,5 @@ code {
   font-size: 12px;
   background: var(--code-bg);
   border: 1px solid var(--border);
-  border-radius: 5px;
+  border-radius: 4px;
 }

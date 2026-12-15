@@ -12,8 +12,8 @@ export type FirstMovePickerProps = {
 
 export function FirstMovePicker({ value, onChange }: FirstMovePickerProps) {
   return (
-    <>
-      <p className="label field-gap">Jalan dulu</p>
+    <div>
+      <p className="label">Jalan dulu</p>
       <div className="seg" role="group" aria-label="Pilih yang melangkah dulu">
         {FIRST_MOVE_ORDER.map((mode) => (
           <button
@@ -28,6 +28,6 @@ export function FirstMovePicker({ value, onChange }: FirstMovePickerProps) {
           </button>
         ))}
       </div>
-    </>
+    </div>
   )
 }

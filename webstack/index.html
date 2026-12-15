@@ -1,20 +1,23 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" data-palette="gruvbox">
   <head>
     <meta charset="UTF-8" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var s = localStorage.getItem('sigenfo-color-scheme')
+        if (s === 'light' || s === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = s
+        }
+        var a = JSON.parse(localStorage.getItem('sigenfo-appearance') || '{}')
+        if (a && typeof a.palette === 'string') {
+          document.documentElement.dataset.palette = a.palette
+        }
+      } catch (e) {}
+    </script>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="theme-color"
-      media="(prefers-color-scheme: dark)"
-      content="#0b1020"
-    />
-    <meta
-      name="theme-color"
-      media="(prefers-color-scheme: light)"
-      content="#f4f6fb"
-    />
-    <title>SIGENFO</title>
+    <title>SIGENFO - Connect 4</title>
   </head>
   <body>
     <div id="root"></div>
