@@ -1,35 +1,40 @@
-"""Online TD(0) Q-network learner with horizontal symmetry updates."""
+"""Episodic Q(lambda) learner state and update without replay or target nets."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from random import Random
 
-from ...game.board import COLS, Observation, legal_actions
-from ...game.policies import Policy
+import numpy as np
+
+from ...game.board import Observation
+from .features import FloatArray, legal_action_matrix
 from .network import (
     NetworkWeights,
-    backward,
-    encode_observation,
-    flip_observation,
-    forward,
-    forward_q_values,
+    backward_batch,
+    forward_batch,
+    score_legal_actions,
     weights_are_finite,
 )
-from .optimizer import (
-    AdamState,
-    adam_step,
-    average_grads,
-    clip_grad_norm,
-    smooth_l1_loss_and_grad,
-)
+from .optimizer import AdamState, adamw_step, clip_grad_norm, smooth_l1_batch
 from .params import QNetworkParams
+from .policy import pick_action_index
+
+
+@dataclass(frozen=True)
+class Transition:
+    features: FloatArray
+    reward: float
+    next_value: float
+    done: bool
 
 
 @dataclass
 class QNetworkState:
     weights: NetworkWeights
     adam: AdamState
+    opponent_pool: list[NetworkWeights] = field(default_factory=list)
+    episode_trace: list[Transition] = field(default_factory=list)
     previous_obs: Observation | None = None
-    previous_action: int | None = None
+    previous_features: FloatArray | None = None
     total_loss: float = 0.0
     updates: int = 0
 
@@ -41,82 +46,76 @@ def _copy_observation(observation: Observation) -> Observation:
     }
 
 
-def choose_q_action(
-    weights: NetworkWeights,
-    observation: Observation,
-    rng: Random,
-    epsilon: float,
-) -> int:
-    legal = legal_actions(observation)
-    if epsilon > 0.0 and rng.random() < epsilon:
-        return rng.choice(legal)
-    q_values = forward_q_values(weights, observation)
-    scores = {column: float(q_values[column]) for column in legal}
-    best = max(scores.values())
-    return rng.choice([column for column, value in scores.items() if value == best])
-
-
 def select_action(
     state: QNetworkState,
     observation: Observation,
     rng: Random,
     epsilon: float,
+    temperature: float,
 ) -> int:
-    action = choose_q_action(state.weights, observation, rng, epsilon)
+    actions, matrix = legal_action_matrix(observation)
+    scores = forward_batch(state.weights, matrix).outputs.reshape(-1)
+    idx = pick_action_index(scores, rng, epsilon, temperature)
     state.previous_obs = _copy_observation(observation)
-    state.previous_action = action
-    return action
+    state.previous_features = matrix[idx].copy()
+    return actions[idx]
 
 
-def _transition_grads(
-    weights: NetworkWeights,
-    observation: Observation,
-    action: int,
-    reward: float,
-    next_obs: Observation | None,
-    gamma: float,
-) -> tuple[float, NetworkWeights]:
-    cache = forward(weights, encode_observation(observation))
-    q_pred = float(cache.q_values[action])
-    target = reward
-    if next_obs is not None:
-        next_q = forward_q_values(weights, next_obs)
-        target += gamma * max(float(next_q[col]) for col in legal_actions(next_obs))
-    loss, d_loss_dq = smooth_l1_loss_and_grad(q_pred, target)
-    return loss, backward(weights, cache, action, d_loss_dq)
-
-
-def update_online(
+def record_transition(
     state: QNetworkState,
     reward: float,
     next_obs: Observation | None,
-    params: QNetworkParams,
 ) -> None:
-    previous_obs = state.previous_obs
-    previous_action = state.previous_action
-    if previous_obs is None or previous_action is None:
+    if state.previous_features is None:
         raise ValueError("Feedback arrived before learner action")
-    loss_orig, grads_orig = _transition_grads(
-        state.weights, previous_obs, previous_action, reward, next_obs, params.gamma
+    if next_obs is None:
+        next_value, done = 0.0, True
+    else:
+        _, next_scores = score_legal_actions(state.weights, next_obs)
+        next_value, done = float(np.max(next_scores)), False
+    state.episode_trace.append(
+        Transition(state.previous_features, reward, next_value, done)
     )
-    flipped_next = flip_observation(next_obs) if next_obs is not None else None
-    loss_flip, grads_flip = _transition_grads(
-        state.weights,
-        flip_observation(previous_obs),
-        COLS - 1 - previous_action,
-        reward,
-        flipped_next,
-        params.gamma,
+    state.previous_obs = None
+    state.previous_features = None
+
+
+def compute_lambda_targets(
+    trace: list[Transition], gamma: float, td_lambda: float
+) -> FloatArray:
+    count = len(trace)
+    targets = np.empty(count, dtype=np.float64)
+    next_return = 0.0
+    for index in range(count - 1, -1, -1):
+        step = trace[index]
+        if step.done:
+            target = step.reward
+        else:
+            mixed = (1.0 - td_lambda) * step.next_value + td_lambda * next_return
+            target = step.reward + gamma * mixed
+        targets[index] = target
+        next_return = target
+    return targets
+
+
+def apply_episode_update(
+    state: QNetworkState, params: QNetworkParams, lr: float
+) -> float:
+    trace = state.episode_trace
+    if not trace:
+        return 0.0
+    features = np.stack([step.features for step in trace], axis=0)
+    targets = compute_lambda_targets(trace, params.gamma, params.td_lambda).reshape(
+        -1, 1
     )
-    grads = clip_grad_norm(average_grads(grads_orig, grads_flip), params.grad_clip)
-    adam_step(state.weights, state.adam, grads, params.lr)
+    cache = forward_batch(state.weights, features)
+    loss, d_loss = smooth_l1_batch(cache.outputs, targets)
+    grads = backward_batch(state.weights, cache, d_loss)
+    clipped = clip_grad_norm(grads, params.grad_clip)
+    adamw_step(state.weights, state.adam, clipped, lr, params.weight_decay)
     if not weights_are_finite(state.weights):
         raise ArithmeticError("Non-finite Q-network weights. Try a smaller lr.")
-    state.total_loss += 0.5 * (loss_orig + loss_flip)
-    state.updates += 1
-    state.previous_obs = None
-    state.previous_action = None
-
-
-def q_network_policy(weights: NetworkWeights, rng: Random) -> Policy:
-    return lambda obs: choose_q_action(weights, obs, rng, 0.0)
+    state.total_loss += loss
+    state.updates += len(trace)
+    state.episode_trace.clear()
+    return loss

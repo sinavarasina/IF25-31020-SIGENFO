@@ -5,16 +5,29 @@ import pytest
 from sigenfo.cli import main
 from sigenfo.common.io import read_json, write_json
 from sigenfo.tuning.grid import expand_grid, load_grid_file, parse_grid_item
+from sigenfo.tuning.random_search import sample_random
 from sigenfo.tuning.registry import get_strategy, list_strategies
 
 ENVIRONMENT = Path(__file__).resolve().parents[2] / "connect-four-pettingzoo.py"
 
 
-def test_tuning_registry_contains_grid_and_rejects_unknown() -> None:
-    assert "grid" in {s.name for s in list_strategies()}
+def test_tuning_registry_contains_grid_and_random() -> None:
+    names = {s.name for s in list_strategies()}
+    assert {"grid", "random"} <= names
     assert get_strategy("grid").name == "grid"
+    assert get_strategy("random").name == "random"
     with pytest.raises(ValueError, match="Unknown tuning strategy"):
         get_strategy("nonexistent")
+
+
+def test_random_search_is_deterministic_and_unique() -> None:
+    space = {"alpha": (0.01, 0.05, 0.1), "gamma": (0.95, 0.99)}
+    first = sample_random(space, trials=4, seed=7)
+    second = sample_random(space, trials=4, seed=7)
+    assert first == second
+    assert len(first) == 4
+    assert len({tuple(sorted(item.items())) for item in first}) == 4
+    assert len(sample_random(space, trials=99, seed=7)) == 6
 
 
 def test_grid_parsing_and_expansion(tmp_path: Path) -> None:

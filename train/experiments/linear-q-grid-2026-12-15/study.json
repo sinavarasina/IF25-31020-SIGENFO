@@ -1,0 +1,531 @@
+{
+  "strategy": "grid",
+  "scheme": "linear-q",
+  "started_at": "2026-12-15T04:08:41.116250+00:00",
+  "finished_at": "2026-12-15T04:18:22.546009+00:00",
+  "duration_seconds": 581.43,
+  "workers": 8,
+  "run": {
+    "episodes": 25000,
+    "checkpoint_every": 1000,
+    "validation_games": 25,
+    "test_games": 100,
+    "seed": 42
+  },
+  "environment_sha256": "c069e6a828502a864752f0f3bdc3a17908db9e0346a3daacf49047c944fd6977",
+  "best_trial_id": 31,
+  "best_model": "model.json",
+  "best_params": {
+    "alpha": 0.2,
+    "gamma": 0.7,
+    "epsilon_start": 0.7,
+    "epsilon_end": 0.05
+  },
+  "best_validation_score": 164,
+  "trials": [
+    {
+      "trial_id": 1,
+      "params": {
+        "alpha": 0.005,
+        "gamma": 0.7,
+        "epsilon_start": 0.7,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 2000,
+      "best_validation_score": 146,
+      "max_validation_score": 200,
+      "duration_seconds": 85.29,
+      "trial_dir": "trial-001"
+    },
+    {
+      "trial_id": 2,
+      "params": {
+        "alpha": 0.005,
+        "gamma": 0.7,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 7000,
+      "best_validation_score": 148,
+      "max_validation_score": 200,
+      "duration_seconds": 97.27,
+      "trial_dir": "trial-002"
+    },
+    {
+      "trial_id": 3,
+      "params": {
+        "alpha": 0.005,
+        "gamma": 0.8,
+        "epsilon_start": 0.7,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 1000,
+      "best_validation_score": 146,
+      "max_validation_score": 200,
+      "duration_seconds": 84.47,
+      "trial_dir": "trial-003"
+    },
+    {
+      "trial_id": 4,
+      "params": {
+        "alpha": 0.005,
+        "gamma": 0.8,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 9000,
+      "best_validation_score": 148,
+      "max_validation_score": 200,
+      "duration_seconds": 97.1,
+      "trial_dir": "trial-004"
+    },
+    {
+      "trial_id": 5,
+      "params": {
+        "alpha": 0.005,
+        "gamma": 0.9,
+        "epsilon_start": 0.7,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 3000,
+      "best_validation_score": 146,
+      "max_validation_score": 200,
+      "duration_seconds": 86.15,
+      "trial_dir": "trial-005"
+    },
+    {
+      "trial_id": 6,
+      "params": {
+        "alpha": 0.005,
+        "gamma": 0.9,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 24000,
+      "best_validation_score": 101,
+      "max_validation_score": 200,
+      "duration_seconds": 137.62,
+      "trial_dir": "trial-006"
+    },
+    {
+      "trial_id": 7,
+      "params": {
+        "alpha": 0.01,
+        "gamma": 0.7,
+        "epsilon_start": 0.7,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 25000,
+      "best_validation_score": 150,
+      "max_validation_score": 200,
+      "duration_seconds": 89.51,
+      "trial_dir": "trial-007"
+    },
+    {
+      "trial_id": 8,
+      "params": {
+        "alpha": 0.01,
+        "gamma": 0.7,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 10000,
+      "best_validation_score": 150,
+      "max_validation_score": 200,
+      "duration_seconds": 100.39,
+      "trial_dir": "trial-008"
+    },
+    {
+      "trial_id": 9,
+      "params": {
+        "alpha": 0.01,
+        "gamma": 0.8,
+        "epsilon_start": 0.7,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 6000,
+      "best_validation_score": 148,
+      "max_validation_score": 200,
+      "duration_seconds": 95.94,
+      "trial_dir": "trial-009"
+    },
+    {
+      "trial_id": 10,
+      "params": {
+        "alpha": 0.01,
+        "gamma": 0.8,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 5000,
+      "best_validation_score": 148,
+      "max_validation_score": 200,
+      "duration_seconds": 109.0,
+      "trial_dir": "trial-010"
+    },
+    {
+      "trial_id": 11,
+      "params": {
+        "alpha": 0.01,
+        "gamma": 0.9,
+        "epsilon_start": 0.7,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 5000,
+      "best_validation_score": 146,
+      "max_validation_score": 200,
+      "duration_seconds": 102.16,
+      "trial_dir": "trial-011"
+    },
+    {
+      "trial_id": 12,
+      "params": {
+        "alpha": 0.01,
+        "gamma": 0.9,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 21000,
+      "best_validation_score": 94,
+      "max_validation_score": 200,
+      "duration_seconds": 155.59,
+      "trial_dir": "trial-012"
+    },
+    {
+      "trial_id": 13,
+      "params": {
+        "alpha": 0.02,
+        "gamma": 0.7,
+        "epsilon_start": 0.7,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 5000,
+      "best_validation_score": 150,
+      "max_validation_score": 200,
+      "duration_seconds": 98.05,
+      "trial_dir": "trial-013"
+    },
+    {
+      "trial_id": 14,
+      "params": {
+        "alpha": 0.02,
+        "gamma": 0.7,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 11000,
+      "best_validation_score": 158,
+      "max_validation_score": 200,
+      "duration_seconds": 109.58,
+      "trial_dir": "trial-014"
+    },
+    {
+      "trial_id": 15,
+      "params": {
+        "alpha": 0.02,
+        "gamma": 0.8,
+        "epsilon_start": 0.7,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 22000,
+      "best_validation_score": 150,
+      "max_validation_score": 200,
+      "duration_seconds": 101.96,
+      "trial_dir": "trial-015"
+    },
+    {
+      "trial_id": 16,
+      "params": {
+        "alpha": 0.02,
+        "gamma": 0.8,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 23000,
+      "best_validation_score": 150,
+      "max_validation_score": 200,
+      "duration_seconds": 122.8,
+      "trial_dir": "trial-016"
+    },
+    {
+      "trial_id": 17,
+      "params": {
+        "alpha": 0.02,
+        "gamma": 0.9,
+        "epsilon_start": 0.7,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 3000,
+      "best_validation_score": 123,
+      "max_validation_score": 200,
+      "duration_seconds": 126.73,
+      "trial_dir": "trial-017"
+    },
+    {
+      "trial_id": 18,
+      "params": {
+        "alpha": 0.02,
+        "gamma": 0.9,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 19000,
+      "best_validation_score": 95,
+      "max_validation_score": 200,
+      "duration_seconds": 170.48,
+      "trial_dir": "trial-018"
+    },
+    {
+      "trial_id": 19,
+      "params": {
+        "alpha": 0.05,
+        "gamma": 0.7,
+        "epsilon_start": 0.7,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 4000,
+      "best_validation_score": 158,
+      "max_validation_score": 200,
+      "duration_seconds": 108.96,
+      "trial_dir": "trial-019"
+    },
+    {
+      "trial_id": 20,
+      "params": {
+        "alpha": 0.05,
+        "gamma": 0.7,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 8000,
+      "best_validation_score": 158,
+      "max_validation_score": 200,
+      "duration_seconds": 120.53,
+      "trial_dir": "trial-020"
+    },
+    {
+      "trial_id": 21,
+      "params": {
+        "alpha": 0.05,
+        "gamma": 0.8,
+        "epsilon_start": 0.7,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 7000,
+      "best_validation_score": 150,
+      "max_validation_score": 200,
+      "duration_seconds": 115.68,
+      "trial_dir": "trial-021"
+    },
+    {
+      "trial_id": 22,
+      "params": {
+        "alpha": 0.05,
+        "gamma": 0.8,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 23000,
+      "best_validation_score": 150,
+      "max_validation_score": 200,
+      "duration_seconds": 129.72,
+      "trial_dir": "trial-022"
+    },
+    {
+      "trial_id": 23,
+      "params": {
+        "alpha": 0.05,
+        "gamma": 0.9,
+        "epsilon_start": 0.7,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 22000,
+      "best_validation_score": 125,
+      "max_validation_score": 200,
+      "duration_seconds": 130.17,
+      "trial_dir": "trial-023"
+    },
+    {
+      "trial_id": 24,
+      "params": {
+        "alpha": 0.05,
+        "gamma": 0.9,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 16000,
+      "best_validation_score": 93,
+      "max_validation_score": 200,
+      "duration_seconds": 169.45,
+      "trial_dir": "trial-024"
+    },
+    {
+      "trial_id": 25,
+      "params": {
+        "alpha": 0.1,
+        "gamma": 0.7,
+        "epsilon_start": 0.7,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 3000,
+      "best_validation_score": 158,
+      "max_validation_score": 200,
+      "duration_seconds": 109.23,
+      "trial_dir": "trial-025"
+    },
+    {
+      "trial_id": 26,
+      "params": {
+        "alpha": 0.1,
+        "gamma": 0.7,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 4000,
+      "best_validation_score": 158,
+      "max_validation_score": 200,
+      "duration_seconds": 122.18,
+      "trial_dir": "trial-026"
+    },
+    {
+      "trial_id": 27,
+      "params": {
+        "alpha": 0.1,
+        "gamma": 0.8,
+        "epsilon_start": 0.7,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 1000,
+      "best_validation_score": 150,
+      "max_validation_score": 200,
+      "duration_seconds": 116.51,
+      "trial_dir": "trial-027"
+    },
+    {
+      "trial_id": 28,
+      "params": {
+        "alpha": 0.1,
+        "gamma": 0.8,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 23000,
+      "best_validation_score": 150,
+      "max_validation_score": 200,
+      "duration_seconds": 139.0,
+      "trial_dir": "trial-028"
+    },
+    {
+      "trial_id": 29,
+      "params": {
+        "alpha": 0.1,
+        "gamma": 0.9,
+        "epsilon_start": 0.7,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 22000,
+      "best_validation_score": 150,
+      "max_validation_score": 200,
+      "duration_seconds": 134.44,
+      "trial_dir": "trial-029"
+    },
+    {
+      "trial_id": 30,
+      "params": {
+        "alpha": 0.1,
+        "gamma": 0.9,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 14000,
+      "best_validation_score": 83,
+      "max_validation_score": 200,
+      "duration_seconds": 164.8,
+      "trial_dir": "trial-030"
+    },
+    {
+      "trial_id": 31,
+      "params": {
+        "alpha": 0.2,
+        "gamma": 0.7,
+        "epsilon_start": 0.7,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 10000,
+      "best_validation_score": 164,
+      "max_validation_score": 200,
+      "duration_seconds": 109.85,
+      "trial_dir": "trial-031"
+    },
+    {
+      "trial_id": 32,
+      "params": {
+        "alpha": 0.2,
+        "gamma": 0.7,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 8000,
+      "best_validation_score": 164,
+      "max_validation_score": 200,
+      "duration_seconds": 118.73,
+      "trial_dir": "trial-032"
+    },
+    {
+      "trial_id": 33,
+      "params": {
+        "alpha": 0.2,
+        "gamma": 0.8,
+        "epsilon_start": 0.7,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 12000,
+      "best_validation_score": 158,
+      "max_validation_score": 200,
+      "duration_seconds": 110.53,
+      "trial_dir": "trial-033"
+    },
+    {
+      "trial_id": 34,
+      "params": {
+        "alpha": 0.2,
+        "gamma": 0.8,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 25000,
+      "best_validation_score": 148,
+      "max_validation_score": 200,
+      "duration_seconds": 131.93,
+      "trial_dir": "trial-034"
+    },
+    {
+      "trial_id": 35,
+      "params": {
+        "alpha": 0.2,
+        "gamma": 0.9,
+        "epsilon_start": 0.7,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 24000,
+      "best_validation_score": 125,
+      "max_validation_score": 200,
+      "duration_seconds": 121.22,
+      "trial_dir": "trial-035"
+    },
+    {
+      "trial_id": 36,
+      "params": {
+        "alpha": 0.2,
+        "gamma": 0.9,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05
+      },
+      "best_episode": 1000,
+      "best_validation_score": 68,
+      "max_validation_score": 200,
+      "duration_seconds": 122.57,
+      "trial_dir": "trial-036"
+    }
+  ]
+}

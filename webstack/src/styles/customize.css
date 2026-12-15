@@ -1,0 +1,108 @@
+.palette-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.palette-btn {
+  width: 100%;
+  justify-content: space-between;
+  padding: 8px 10px;
+  font-size: 12px;
+  background: var(--input-bg);
+}
+
+.palette-btn.active {
+  border-color: var(--accent);
+  background: var(--surface-alt);
+}
+
+.palette-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.palette-dots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+}
+
+.player-custom {
+  padding: 10px;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.player-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.player-head h3 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.swatch-row li {
+  line-height: 0;
+}
+
+button.swatch {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: var(--swatch-bg);
+}
+
+button.swatch.active {
+  border-color: var(--text);
+  outline: 2px solid var(--bg);
+  outline-offset: -4px;
+}
+
+button.swatch.blocked {
+  opacity: 0.28;
+  background-image: linear-gradient(
+    -45deg,
+    transparent 44%,
+    var(--bg) 44%,
+    var(--bg) 56%,
+    transparent 56%
+  );
+}
+
+.skin-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+button.skin-btn {
+  width: 100%;
+  padding: 6px 8px;
+  font-size: 11px;
+  justify-content: flex-start;
+  background: var(--surface);
+}
+
+button.skin-btn.active {
+  border-color: var(--accent);
+  color: var(--accent-text);
+  background: var(--accent);
+}

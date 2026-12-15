@@ -1,8 +1,11 @@
-import { useEffect } from 'react'
-import { RESULT_TITLE } from '@/game/session'
 import type { GameResult, Stats } from '@/game/session'
+import { useI18n } from '@/i18n/context'
+import type { Messages } from '@/i18n/types'
+import { SheetDialog } from './SheetDialog'
+import { StatsSummary } from './StatsSummary'
 
 export type ResultModalProps = {
+  open: boolean
   result: GameResult
   name: string
   stats: Stats
@@ -10,91 +13,64 @@ export type ResultModalProps = {
   message: string
   onReplay: () => void
   onShare: () => void
+  onCopy: () => void
+  onDownload: () => void
   onClose: () => void
 }
 
-const EMBLEM: Record<GameResult, string> = {
-  win: '🏆',
-  lose: '🤖',
-  draw: '🤝',
-}
-
-const subtitle = (result: GameResult, name: string): string => {
+const subtitle = (result: GameResult, name: string, t: Messages): string => {
   const who = name.trim()
   if (result === 'win') {
-    return who
-      ? `Hebat, ${who}! Kamu menyusun empat disc lebih dulu.`
-      : 'Kamu menyusun empat disc lebih dulu.'
+    return who ? t.result.winSubNamed(who) : t.result.winSub
   }
-  if (result === 'lose') return 'AI menyusun empat disc lebih dulu. Coba lagi?'
-  return 'Papan penuh tanpa pemenang.'
+  if (result === 'lose') return t.result.loseSub
+  return t.result.drawSub
 }
 
 export function ResultModal(props: ResultModalProps) {
-  const { result, name, stats, sharing, message, onClose } = props
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [onClose])
+  const { open, result, name, stats, sharing, message, onClose } = props
+  const { t } = useI18n()
 
   return (
-    <div
-      className="overlay"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="result-title"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose()
-      }}
-    >
-      <div className={`modal ${result}`}>
-        <div className="modal-emblem" aria-hidden="true">
-          {EMBLEM[result]}
-        </div>
-        <h2 id="result-title" className={`modal-title ${result}`}>
-          {RESULT_TITLE[result]}
-        </h2>
-        <p className="modal-sub">{subtitle(result, name)}</p>
+    <SheetDialog open={open} title={t.result.title} onClose={onClose}>
+      <header className="result-head">
+        <h3 className={`result-title ${result}`}>{t.result.titles[result]}</h3>
+        <p className="result-sub">{subtitle(result, name, t)}</p>
+      </header>
 
-        <div className="modal-stats">
-          <div className="win">
-            <b>{stats.win}</b>
-            <span>Menang</span>
-          </div>
-          <div className="lose">
-            <b>{stats.lose}</b>
-            <span>Kalah</span>
-          </div>
-          <div className="draw">
-            <b>{stats.draw}</b>
-            <span>Seri</span>
-          </div>
-        </div>
+      <StatsSummary stats={stats} />
 
-        <div className="modal-actions">
+      <menu className="sheet-actions">
+        <li>
           <button
             type="button"
             className="primary"
             onClick={props.onReplay}
             autoFocus
           >
-            Main lagi
+            {t.result.playAgain}
           </button>
+        </li>
+        <li>
           <button type="button" onClick={props.onShare} disabled={sharing}>
-            {sharing ? 'Menyiapkan...' : 'Bagikan ke IG Story'}
+            {sharing ? t.result.preparing : t.result.share}
           </button>
-        </div>
+        </li>
+        <li className="share-row">
+          <button type="button" onClick={props.onCopy} disabled={sharing}>
+            {t.result.copy}
+          </button>
+          <button type="button" onClick={props.onDownload} disabled={sharing}>
+            {t.result.download}
+          </button>
+        </li>
+      </menu>
 
-        {message && <p className="share-msg">{message}</p>}
-
-        <button type="button" className="modal-close" onClick={onClose}>
-          Tutup
-        </button>
-      </div>
-    </div>
+      {message && (
+        <output className="share-msg" aria-live="polite">
+          {message}
+        </output>
+      )}
+    </SheetDialog>
   )
 }

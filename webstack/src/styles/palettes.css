@@ -1,0 +1,101 @@
+/* Preset palette tambahan (flat light & dark) dipilih lewat data-palette. */
+
+:root[data-palette='nord'] {
+  --bg: light-dark(#eceff4, #2e3440);
+  --surface: light-dark(#e5e9f0, #3b4252);
+  --surface-alt: light-dark(#d8dee9, #434c5e);
+  --border: light-dark(#c5cedc, #4c566a);
+  --border-strong: light-dark(#9aa7bd, #616e88);
+  --text: light-dark(#2e3440, #eceff4);
+  --muted: light-dark(#4c566a, #d8dee9);
+  --faint: light-dark(#616e88, #8896ae);
+  --c-red: light-dark(#bf616a, #d06f79);
+  --c-yellow: light-dark(#c7963e, #ebcb8b);
+  --c-orange: light-dark(#c57354, #d08770);
+  --c-blue: light-dark(#5e81ac, #81a1c1);
+  --c-green: light-dark(#76965c, #a3be8c);
+  --c-purple: light-dark(#9a6c93, #b48ead);
+  --c-aqua: light-dark(#569499, #88c0d0);
+  --accent: var(--c-blue);
+  --accent-text: light-dark(#eceff4, #2e3440);
+  --input-bg: light-dark(#f8fafc, #242933);
+  --btn-bg: light-dark(#d8dee9, #434c5e);
+  --btn-bg-hover: light-dark(#c5cedc, #4c566a);
+  --board-bg: light-dark(#c5cedc, #3b4252);
+  --cell-bg: light-dark(#f8fafc, #242933);
+}
+
+:root[data-palette='catppuccin'] {
+  --bg: light-dark(#eff1f5, #1e1e2e);
+  --surface: light-dark(#e6e9ef, #24273a);
+  --surface-alt: light-dark(#dce0e8, #313244);
+  --border: light-dark(#bcc0cc, #45475a);
+  --border-strong: light-dark(#9ca0b0, #585b70);
+  --text: light-dark(#4c4f69, #cdd6f4);
+  --muted: light-dark(#6c6f85, #a6adc8);
+  --faint: light-dark(#8c8fa1, #7f849c);
+  --c-red: light-dark(#d20f39, #f38ba8);
+  --c-yellow: light-dark(#df8e1d, #f9e2af);
+  --c-orange: light-dark(#fe640b, #fab387);
+  --c-blue: light-dark(#1e66f5, #89b4fa);
+  --c-green: light-dark(#40a02b, #a6e3a1);
+  --c-purple: light-dark(#8839ef, #cba6f7);
+  --c-aqua: light-dark(#179299, #94e2d5);
+  --accent: var(--c-purple);
+  --accent-text: light-dark(#eff1f5, #1e1e2e);
+  --input-bg: light-dark(#ffffff, #181825);
+  --btn-bg: light-dark(#dce0e8, #313244);
+  --btn-bg-hover: light-dark(#ccd0da, #45475a);
+  --board-bg: light-dark(#ccd0da, #313244);
+  --cell-bg: light-dark(#eff1f5, #181825);
+}
+
+:root[data-palette='everforest'] {
+  --bg: light-dark(#fdf6e3, #2d353b);
+  --surface: light-dark(#f4f0d9, #343f44);
+  --surface-alt: light-dark(#efebd4, #3d484d);
+  --border: light-dark(#d8d3ba, #4f585e);
+  --border-strong: light-dark(#a6b0a0, #7a8478);
+  --text: light-dark(#5c6a72, #d3c6aa);
+  --muted: light-dark(#708089, #9da9a0);
+  --faint: light-dark(#939f91, #859289);
+  --c-red: light-dark(#f85552, #e67e80);
+  --c-yellow: light-dark(#dfa000, #dbbc7f);
+  --c-orange: light-dark(#f57d26, #e69875);
+  --c-blue: light-dark(#3a94c5, #7fbbb3);
+  --c-green: light-dark(#8da101, #a7c080);
+  --c-purple: light-dark(#df69ba, #d699b6);
+  --c-aqua: light-dark(#35a77c, #83c092);
+  --accent: var(--c-green);
+  --accent-text: light-dark(#fdf6e3, #232a2e);
+  --input-bg: light-dark(#fffbef, #232a2e);
+  --btn-bg: light-dark(#efebd4, #3d484d);
+  --btn-bg-hover: light-dark(#e0dcc7, #4f585e);
+  --board-bg: light-dark(#e0dcc7, #3d484d);
+  --cell-bg: light-dark(#fffbef, #232a2e);
+}
+
+:root[data-palette='solarized'] {
+  --bg: light-dark(#fdf6e3, #002b36);
+  --surface: light-dark(#eee8d5, #073642);
+  --surface-alt: light-dark(#e4ddc8, #0d4554);
+  --border: light-dark(#c9c1ab, #2a5a68);
+  --border-strong: light-dark(#93a1a1, #586e75);
+  --text: light-dark(#073642, #eee8d5);
+  --muted: light-dark(#586e75, #93a1a1);
+  --faint: light-dark(#657b83, #839496);
+  --c-red: light-dark(#dc322f, #ec524e);
+  --c-yellow: light-dark(#b58900, #d4a62a);
+  --c-orange: light-dark(#cb4b16, #e06b38);
+  --c-blue: light-dark(#268bd2, #4aa3e3);
+  --c-green: light-dark(#859900, #a2b824);
+  --c-purple: light-dark(#6c71c4, #8b90df);
+  --c-aqua: light-dark(#2aa198, #45bcb3);
+  --accent: var(--c-blue);
+  --accent-text: light-dark(#fdf6e3, #002b36);
+  --input-bg: light-dark(#fffdf5, #00212b);
+  --btn-bg: light-dark(#eee8d5, #073642);
+  --btn-bg-hover: light-dark(#dfd8c3, #124957);
+  --board-bg: light-dark(#dfd8c3, #073642);
+  --cell-bg: light-dark(#fdf6e3, #00212b);
+}
