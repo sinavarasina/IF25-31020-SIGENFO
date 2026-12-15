@@ -33,11 +33,11 @@ uv sync --locked
 uv run --locked sigenfo train linear-q --output runs/seed-42
 
 # Training Vanilla Q-Network (Shallow MLP)
-uv run --locked sigenfo train q-network --output runs/qn-2layer --hidden-layers 2
+uv run --locked sigenfo train q-network --output runs/qn-1layer --hidden-layers 1
 
-# Tuning hyperparameter dengan Grid Search
+# Tuning hyperparameter dengan Grid Search atau Random Search
 uv run --locked sigenfo tune grid linear-q --output runs/tune-linear-q
-uv run --locked sigenfo tune grid q-network --output runs/tune-q-network
+uv run --locked sigenfo tune random q-network --output runs/tune-q-network --trials 12
 
 # Evaluasi model tersimpan
 uv run --locked sigenfo evaluate --model runs/seed-42/model.json --output runs/seed-42/eval.json --seed 99

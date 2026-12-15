@@ -1,32 +1,39 @@
-"""Hyperparameters, validation, and schedule for vanilla Q-network."""
+"""Hyperparameter definitions, validation, and CLI binding for shallow Q-network."""
 
-from argparse import ArgumentParser, BooleanOptionalAction
+from argparse import ArgumentParser
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass, fields
 from math import isfinite
 from typing import Any
 
-ALLOWED_HIDDEN_LAYERS = (2, 3)
+ALLOWED_HIDDEN_LAYERS = (1, 2, 3)
+_INT_PARAMS = frozenset({"hidden_layers", "hidden_dim"})
 
 
 @dataclass(frozen=True)
 class QNetworkParams:
-    hidden_layers: int = 2
-    hidden_dim: int = 128
-    lr: float = 3e-4
-    gamma: float = 0.96
-    epsilon_start: float = 1.0
-    epsilon_end: float = 0.05
+    hidden_layers: int = 1
+    hidden_dim: int = 64
+    lr: float = 3e-3
+    lr_min_ratio: float = 0.1
+    gamma: float = 0.97
+    td_lambda: float = 0.8
+    weight_decay: float = 1e-4
+    epsilon_start: float = 0.3
+    epsilon_end: float = 0.02
+    temperature: float = 0.2
     grad_clip: float = 1.0
-    use_shaping: bool = True
+    shaping_scale: float = 0.05
+    opening_noise: float = 0.25
 
 
 DEFAULT_PARAMS = QNetworkParams()
 PARAM_NAMES = tuple(field.name for field in fields(QNetworkParams))
 DEFAULT_GRID: dict[str, tuple[Any, ...]] = {
-    "hidden_layers": (2, 3),
-    "lr": (1e-4, 3e-4),
-    "gamma": (0.95, 0.96),
+    "hidden_layers": (1, 2),
+    "lr": (1e-3, 3e-3),
+    "td_lambda": (0.7, 0.85),
+    "temperature": (0.15, 0.25),
 }
 
 
@@ -36,36 +43,40 @@ def _parse_int(name: str, value: Any) -> int:
     return value
 
 
-def _parse_bool(name: str, value: Any) -> bool:
-    if not isinstance(value, bool):
-        raise ValueError(f"{name} must be a boolean")
-    return value
-
-
 def validate_params(params: QNetworkParams) -> QNetworkParams:
     floats = (
         params.lr,
+        params.lr_min_ratio,
         params.gamma,
+        params.td_lambda,
+        params.weight_decay,
         params.epsilon_start,
         params.epsilon_end,
+        params.temperature,
         params.grad_clip,
+        params.shaping_scale,
+        params.opening_noise,
     )
     if not all(isfinite(value) for value in floats):
         raise ValueError("q-network float parameters must be finite")
     if params.hidden_layers not in ALLOWED_HIDDEN_LAYERS:
-        raise ValueError("hidden_layers must be 2 or 3")
+        raise ValueError("hidden_layers must be 1, 2, or 3")
     if params.hidden_dim < 1:
         raise ValueError("hidden_dim must be positive")
-    if not (
+    valid = (
         params.lr > 0
+        and 0 < params.lr_min_ratio <= 1
         and 0 <= params.gamma <= 1
+        and 0 <= params.td_lambda <= 1
+        and params.weight_decay >= 0
         and 0 <= params.epsilon_end <= params.epsilon_start <= 1
+        and params.temperature >= 0
         and params.grad_clip > 0
-    ):
-        raise ValueError(
-            "use lr > 0, grad_clip > 0, 0 <= gamma <= 1, "
-            "and 0 <= epsilon-end <= epsilon-start <= 1"
-        )
+        and params.shaping_scale >= 0
+        and 0 <= params.opening_noise <= 1
+    )
+    if not valid:
+        raise ValueError("Invalid q-network hyperparameter range")
     return params
 
 
@@ -75,10 +86,8 @@ def parse_params(overrides: Mapping[str, Any]) -> QNetworkParams:
         raise ValueError(f"Unknown q-network parameter(s): {', '.join(unknown)}")
     merged = asdict(DEFAULT_PARAMS)
     for name, value in overrides.items():
-        if name in ("hidden_layers", "hidden_dim"):
+        if name in _INT_PARAMS:
             merged[name] = _parse_int(name, value)
-        elif name == "use_shaping":
-            merged[name] = _parse_bool(name, value)
         else:
             if isinstance(value, bool):
                 raise ValueError(f"{name} must be a float")
@@ -94,27 +103,11 @@ def add_cli_args(parser: ArgumentParser) -> None:
         default=DEFAULT_PARAMS.hidden_layers,
     )
     parser.add_argument("--hidden-dim", type=int, default=DEFAULT_PARAMS.hidden_dim)
-    for name in ("lr", "gamma", "epsilon_start", "epsilon_end", "grad_clip"):
+    for name in PARAM_NAMES:
+        if name in _INT_PARAMS:
+            continue
         parser.add_argument(
             f"--{name.replace('_', '-')}",
             type=float,
             default=getattr(DEFAULT_PARAMS, name),
         )
-    parser.add_argument(
-        "--use-shaping",
-        action=BooleanOptionalAction,
-        default=DEFAULT_PARAMS.use_shaping,
-    )
-
-
-def epsilon_at(params: QNetworkParams, episode: int, total_episodes: int) -> float:
-    if params.epsilon_start == params.epsilon_end:
-        return params.epsilon_end
-    target_steps = max(1, int(total_episodes * 0.85))
-    step = min(max(0, episode - 1), target_steps)
-    if params.epsilon_end == 0.0:
-        return params.epsilon_start * (1.0 - step / target_steps)
-    ratio = params.epsilon_end / params.epsilon_start
-    return max(
-        params.epsilon_end, params.epsilon_start * (ratio ** (step / target_steps))
-    )

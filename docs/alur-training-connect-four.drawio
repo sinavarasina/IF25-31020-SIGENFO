@@ -1,0 +1,159 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="overview" name="1 · Siklus eksperimen">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="1120" pageHeight="830" pageScale="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" vertex="1" value="Pelatihan agen Connect Four" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=17;spacing=4;strokeWidth=1.5;fontColor=#173748;text;align=left;fontSize=30;fontStyle=1;fontColor=#153547;">
+          <mxGeometry as="geometry" x="50" y="35" width="990" height="47" />
+        </mxCell>
+        <mxCell id="sub" parent="1" vertex="1" value="01  /  Siklus eksperimen     ·     Q-learning dengan aproksimasi fungsi linear" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=17;spacing=4;strokeWidth=1.5;fontColor=#173748;text;align=left;fontSize=17;fontColor=#466477;">
+          <mxGeometry as="geometry" x="50" y="89" width="1000" height="35" />
+        </mxCell>
+        <mxCell id="setup" parent="1" vertex="1" value="Tetapkan fitur, lawan acak, seed,&#10;anggaran episode dan aturan validasi.&#10;Inisialisasi bobot satu kali per seed." style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=17;spacing=4;strokeWidth=1.5;fontColor=#173748;rounded=1;fillColor=#eaf3f7;strokeColor=#6490a5;">
+          <mxGeometry as="geometry" x="75" y="160" width="410" height="102" />
+        </mxCell>
+        <mxCell id="reset" parent="1" vertex="1" value="Reset papan dan tentukan sisi agen.&#10;player_0 mulai. Jika agen bermain kedua,&#10;lawan melakukan langkah pembuka." style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=17;spacing=4;strokeWidth=1.5;fontColor=#173748;rounded=1;fillColor=#eaf3f7;strokeColor=#6490a5;">
+          <mxGeometry as="geometry" x="625" y="160" width="415" height="102" />
+        </mxCell>
+        <mxCell id="play" parent="1" vertex="1" value="Mainkan satu episode sampai terminal.&#10;Perbarui bobot pada tiap transisi.&#10;Rincian di halaman 2." style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=17;spacing=4;strokeWidth=1.5;fontColor=#173748;rounded=1;fillColor=#eaf3f7;strokeColor=#6490a5;">
+          <mxGeometry as="geometry" x="625" y="331" width="415" height="100" />
+        </mxCell>
+        <mxCell id="log" parent="1" vertex="1" value="Catat hasil episode. Pada interval tetap,&#10;simpan bobot dan nilai salinannya&#10;dalam pertandingan validasi." style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=17;spacing=4;strokeWidth=1.5;fontColor=#173748;rounded=1;fillColor=#eaf3f7;strokeColor=#6490a5;">
+          <mxGeometry as="geometry" x="75" y="331" width="410" height="100" />
+        </mxCell>
+        <mxCell id="budget" parent="1" vertex="1" value="Anggaran episode&#10;tercapai?" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=17;spacing=4;strokeWidth=1.5;fontColor=#173748;rhombus;fillColor=#fff1ca;strokeColor=#ba9542;">
+          <mxGeometry as="geometry" x="155" y="490" width="250" height="115" />
+        </mxCell>
+        <mxCell id="select" parent="1" vertex="1" value="Pilih bobot per seed berdasarkan&#10;skor validasi. Bekukan model." style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=17;spacing=4;strokeWidth=1.5;fontColor=#173748;rounded=1;fillColor=#dcf4e9;strokeColor=#48856c;">
+          <mxGeometry as="geometry" x="625" y="505" width="415" height="86" />
+        </mxCell>
+        <mxCell id="test" parent="1" vertex="1" value="Uji melawan bot acak dan heuristik.&#10;Seimbangkan sisi dan gunakan&#10;seed uji terpisah." style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=17;spacing=4;strokeWidth=1.5;fontColor=#173748;rounded=1;fillColor=#dcf4e9;strokeColor=#48856c;">
+          <mxGeometry as="geometry" x="625" y="665" width="415" height="94" />
+        </mxCell>
+        <mxCell id="out" parent="1" vertex="1" value="Laporkan menang, seri, kalah per sisi&#10;dan lawan. Simpan bobot, definisi fitur&#10;dan konfigurasi untuk inferensi." style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=17;spacing=4;strokeWidth=1.5;fontColor=#173748;rounded=1;fillColor=#dcf4e9;strokeColor=#48856c;">
+          <mxGeometry as="geometry" x="75" y="665" width="410" height="94" />
+        </mxCell>
+        <mxCell id="edge0" parent="1" edge="1" source="setup" target="reset" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#527588;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontSize=15;fontColor=#173748;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge1" parent="1" edge="1" source="reset" target="play" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#527588;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontSize=15;fontColor=#173748;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge2" parent="1" edge="1" source="play" target="log" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#527588;exitX=0;exitY=0.5;entryX=1;entryY=0.5;fontSize=15;fontColor=#173748;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge3" parent="1" edge="1" source="log" target="budget" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#527588;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontSize=15;fontColor=#173748;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge4" parent="1" edge="1" source="budget" target="reset" value="Belum" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#527588;exitX=0;exitY=0.5;entryX=0;entryY=0.5;fontSize=15;fontColor=#173748;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="35" y="547" />
+              <mxPoint x="35" y="295" />
+              <mxPoint x="545" y="295" />
+              <mxPoint x="545" y="211" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge5" parent="1" edge="1" source="budget" target="select" value="Ya" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#527588;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontSize=15;fontColor=#173748;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge6" parent="1" edge="1" source="select" target="test" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#527588;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontSize=15;fontColor=#173748;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge7" parent="1" edge="1" source="test" target="out" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#527588;exitX=0;exitY=0.5;entryX=1;entryY=0.5;fontSize=15;fontColor=#173748;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="transition" name="2 · Satu episode">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="1120" pageHeight="1080" pageScale="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" vertex="1" value="Dari satu keputusan ke keputusan berikutnya" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=17;spacing=4;strokeWidth=1.5;fontColor=#173748;text;align=left;fontSize=30;fontStyle=1;fontColor=#153547;">
+          <mxGeometry as="geometry" x="50" y="35" width="1050" height="49" />
+        </mxCell>
+        <mxCell id="sub" parent="1" vertex="1" value="02  /  Satu episode     ·     Setiap reward dibaca dari sisi agen belajar." style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=17;spacing=4;strokeWidth=1.5;fontColor=#173748;text;align=left;fontSize=17;fontColor=#466477;">
+          <mxGeometry as="geometry" x="50" y="89" width="1000" height="35" />
+        </mxCell>
+        <mxCell id="obs" parent="1" vertex="1" value="Giliran agen belajar&#10;Baca observasi s dan mask aksi legal." style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=17;spacing=4;strokeWidth=1.5;fontColor=#173748;rounded=1;fillColor=#eaf3f7;strokeColor=#6490a5;">
+          <mxGeometry as="geometry" x="170" y="145" width="420" height="70" />
+        </mxCell>
+        <mxCell id="feat" parent="1" vertex="1" value="Simulasikan tiap kolom legal pada salinan papan.&#10;Hitung fitur φ(s,a) dan nilai Q = wᵀφ." style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=17;spacing=4;strokeWidth=1.5;fontColor=#173748;rounded=1;fillColor=#eaf3f7;strokeColor=#6490a5;">
+          <mxGeometry as="geometry" x="170" y="251" width="420" height="85" />
+        </mxCell>
+        <mxCell id="act" parent="1" vertex="1" value="Pilih kolom legal dengan ε-greedy.&#10;Jatuhkan token di environment." style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=17;spacing=4;strokeWidth=1.5;fontColor=#173748;rounded=1;fillColor=#eaf3f7;strokeColor=#6490a5;">
+          <mxGeometry as="geometry" x="170" y="373" width="420" height="74" />
+        </mxCell>
+        <mxCell id="doneA" parent="1" vertex="1" value="Terminal setelah&#10;langkah agen?" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=17;spacing=4;strokeWidth=1.5;fontColor=#173748;rhombus;fillColor=#fff1ca;strokeColor=#ba9542;">
+          <mxGeometry as="geometry" x="245" y="482" width="270" height="100" />
+        </mxCell>
+        <mxCell id="opp" parent="1" vertex="1" value="Lawan memilih kolom legal&#10;dan menjatuhkan token." style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=17;spacing=4;strokeWidth=1.5;fontColor=#173748;rounded=1;fillColor=#eaf3f7;strokeColor=#6490a5;">
+          <mxGeometry as="geometry" x="170" y="621" width="420" height="72" />
+        </mxCell>
+        <mxCell id="doneB" parent="1" vertex="1" value="Terminal setelah&#10;langkah lawan?" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=17;spacing=4;strokeWidth=1.5;fontColor=#173748;rhombus;fillColor=#fff1ca;strokeColor=#ba9542;">
+          <mxGeometry as="geometry" x="245" y="729" width="270" height="100" />
+        </mxCell>
+        <mxCell id="next" parent="1" vertex="1" value="Baca s′ pada giliran agen berikutnya.&#10;y = r + γ max Q(s′,a′) untuk a′ legal.&#10;Perbarui w, lalu lanjut dari s′." style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=17;spacing=4;strokeWidth=1.5;fontColor=#173748;rounded=1;fillColor=#eaf3f7;strokeColor=#6490a5;">
+          <mxGeometry as="geometry" x="170" y="888" width="420" height="100" />
+        </mxCell>
+        <mxCell id="win" parent="1" vertex="1" value="Menang (+1) atau seri (0)" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=17;spacing=4;strokeWidth=1.5;fontColor=#173748;rounded=1;fillColor=#dcf4e9;strokeColor=#48856c;">
+          <mxGeometry as="geometry" x="729" y="498" width="340" height="68" />
+        </mxCell>
+        <mxCell id="loss" parent="1" vertex="1" value="Kalah (−1) atau seri (0)" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=17;spacing=4;strokeWidth=1.5;fontColor=#173748;rounded=1;fillColor=#dcf4e9;strokeColor=#48856c;">
+          <mxGeometry as="geometry" x="729" y="745" width="340" height="68" />
+        </mxCell>
+        <mxCell id="terminal" parent="1" vertex="1" value="Gunakan target terminal y = r.&#10;Perbarui w satu kali untuk aksi terakhir.&#10;Tuntaskan siklus AEC dan catat episode." style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=17;spacing=4;strokeWidth=1.5;fontColor=#173748;rounded=1;fillColor=#dcf4e9;strokeColor=#48856c;">
+          <mxGeometry as="geometry" x="705" y="888" width="380" height="100" />
+        </mxCell>
+        <mxCell id="edge8" parent="1" edge="1" source="obs" target="feat" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#527588;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontSize=15;fontColor=#173748;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge9" parent="1" edge="1" source="feat" target="act" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#527588;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontSize=15;fontColor=#173748;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge10" parent="1" edge="1" source="act" target="doneA" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#527588;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontSize=15;fontColor=#173748;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge11" parent="1" edge="1" source="doneA" target="opp" value="Tidak" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#527588;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontSize=15;fontColor=#173748;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge12" parent="1" edge="1" source="doneA" target="win" value="Ya" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#527588;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontSize=15;fontColor=#173748;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge13" parent="1" edge="1" source="opp" target="doneB" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#527588;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontSize=15;fontColor=#173748;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge14" parent="1" edge="1" source="doneB" target="next" value="Tidak" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#527588;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontSize=15;fontColor=#173748;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge15" parent="1" edge="1" source="doneB" target="loss" value="Ya" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#527588;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontSize=15;fontColor=#173748;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge16" parent="1" edge="1" source="loss" target="terminal" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#527588;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontSize=15;fontColor=#173748;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge17" parent="1" edge="1" source="win" target="terminal" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#527588;exitX=1;exitY=0.5;entryX=1;entryY=0.5;fontSize=15;fontColor=#173748;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1102" y="532" />
+              <mxPoint x="1102" y="938" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge18" parent="1" edge="1" source="next" target="obs" value="Giliran berikutnya" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#527588;exitX=0;exitY=0.5;entryX=0;entryY=0.5;fontSize=15;fontColor=#173748;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="88" y="938" />
+              <mxPoint x="88" y="180" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

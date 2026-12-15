@@ -1,0 +1,72 @@
+.model-field {
+  margin: 10px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.model-select {
+  width: 100%;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  min-height: 38px;
+  cursor: pointer;
+}
+
+.model-select:hover {
+  border-color: var(--border-strong);
+}
+
+.model-select:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@supports (appearance: base-select) {
+  .model-select,
+  .model-select::picker(select) {
+    appearance: base-select;
+  }
+
+  .model-select {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .model-select::picker(select) {
+    background: var(--surface);
+    color: var(--text);
+    border: 2px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 4px;
+  }
+
+  .model-select::picker-icon {
+    color: var(--muted);
+  }
+
+  .model-select option {
+    padding: 8px 10px;
+    border-radius: 6px;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .model-select option:hover,
+  .model-select option:checked {
+    background: var(--seg-active-bg);
+    color: var(--seg-active-text);
+  }
+
+  .model-select option::checkmark {
+    color: var(--seg-active-text);
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "SIGENFO - Connect 4 Reinforcement Learning",
+  "short_name": "SIGENFO",
+  "description": "Play Connect 4 in your browser against trained Q-Network and Q-Learning reinforcement learning agents.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#282828",
+  "theme_color": "#282828",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

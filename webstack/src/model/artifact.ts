@@ -66,7 +66,7 @@ export function parseArtifact(raw: unknown): ModelArtifact {
   throw new Error(`Skema model (${String(data.scheme)}) belum didukung di web.`)
 }
 
-async function fetchJson(url: string): Promise<unknown | null> {
+export async function fetchJson(url: string): Promise<unknown | null> {
   const response = await fetch(url, { cache: 'no-cache' })
   if (response.status === 404) return null
   if (!response.ok) throw new Error(`Gagal memuat model (${response.status}).`)

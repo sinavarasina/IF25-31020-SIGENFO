@@ -1,4 +1,4 @@
-"""Serialize and load versioned vanilla Q-network models."""
+"""Serialize and load versioned tactical-v1 shallow Q-network models."""
 
 from pathlib import Path
 from typing import Any
@@ -7,20 +7,18 @@ import numpy as np
 
 from ...common.io import read_json, write_json
 from ...game.policies import PolicyFactory
-from .learner import q_network_policy
-from .network import (
-    INPUT_DIM,
-    INPUT_SHAPE,
-    OUTPUT_DIM,
-    LayerWeights,
-    NetworkWeights,
-    weights_are_finite,
+from .features import (
+    FEATURE_MODE_TACTICAL,
+    TACTICAL_FEATURE_DIM,
+    TACTICAL_FEATURE_NAMES,
 )
+from .network import LayerWeights, NetworkWeights, weights_are_finite
 from .params import ALLOWED_HIDDEN_LAYERS
+from .policy import q_network_policy
 
 SCHEME_NAME = "q-network"
 HIDDEN_ACTIVATION = "relu"
-OUTPUT_ACTIVATION = "tanh"
+OUTPUT_ACTIVATION = "linear"
 
 
 def save_model(
@@ -43,14 +41,15 @@ def save_model(
         path,
         {
             "scheme": SCHEME_NAME,
+            "feature_mode": FEATURE_MODE_TACTICAL,
+            "feature_names": list(TACTICAL_FEATURE_NAMES),
             "episode": episode,
             "environment_sha256": env_hash,
-            "input_shape": list(INPUT_SHAPE),
             "hidden_layers": len(weights) - 1,
             "hidden_dim": int(weights[0].weight.shape[0]),
             "hidden_activation": HIDDEN_ACTIVATION,
             "output_activation": OUTPUT_ACTIVATION,
-            "board_perspective": "channel0=own, channel1=opponent",
+            "board_perspective": "own=1, opponent=-1, empty=0",
             "tie_break": "uniform_random_among_best_legal_actions",
             "layers": layers,
         },
@@ -76,8 +75,12 @@ def load_weights(path: Path, env_hash: str) -> NetworkWeights:
         raise ValueError(f"Expected '{SCHEME_NAME}' model artifact")
     if data.get("environment_sha256") != env_hash:
         raise ValueError("Model was saved with a different environment file")
-    if tuple(data.get("input_shape", ())) != INPUT_SHAPE:
-        raise ValueError("Model uses an incompatible input_shape")
+    if data.get("feature_mode") != FEATURE_MODE_TACTICAL:
+        raise ValueError(
+            f"Unsupported Q-network feature_mode: {data.get('feature_mode')}"
+        )
+    if tuple(data.get("feature_names", ())) != TACTICAL_FEATURE_NAMES:
+        raise ValueError("Model uses incompatible tactical feature_names")
     if (
         data.get("hidden_activation") != HIDDEN_ACTIVATION
         or data.get("output_activation") != OUTPUT_ACTIVATION
@@ -88,14 +91,14 @@ def load_weights(path: Path, env_hash: str) -> NetworkWeights:
         not isinstance(raw_layers, list)
         or len(raw_layers) - 1 not in ALLOWED_HIDDEN_LAYERS
     ):
-        raise ValueError("Model must contain 2 or 3 hidden layers")
+        raise ValueError("Model must contain 1, 2, or 3 hidden layers")
     parsed: list[LayerWeights] = []
-    expected_in = INPUT_DIM
+    expected_in = TACTICAL_FEATURE_DIM
     for entry in raw_layers:
         layer, expected_in = _parse_layer(entry, expected_in)
         parsed.append(layer)
-    if expected_in != OUTPUT_DIM:
-        raise ValueError("Final Q-network layer must output 7 column values")
+    if expected_in != 1:
+        raise ValueError("Final Q-network layer must output 1 value")
     weights = tuple(parsed)
     if not weights_are_finite(weights):
         raise ValueError("Invalid Q-network weights")
