@@ -1,0 +1,111 @@
+import type { ContentMessages } from './contentTypes'
+
+export const EN_CONTENT: ContentMessages = {
+  customize: {
+    title: 'Theme & Display',
+    palette: 'Color Palette',
+    player1: 'Player 1',
+    player2: 'Player 2',
+    colorAria: (title) => `${title} color`,
+    skinAria: (title) => `${title} skin`,
+    uiPrefs: 'UI Display',
+    showMoveLog: 'Move history on main screen',
+    showScore: 'Score on main screen',
+    showColumnHints: 'Column indicator arrows',
+    reset: 'Reset Default Gruvbox',
+    palettes: {
+      gruvbox: 'Gruvbox',
+      nord: 'Nord',
+      catppuccin: 'Catppuccin',
+      everforest: 'Everforest',
+      solarized: 'Solarized',
+    },
+    colors: {
+      red: 'Red',
+      yellow: 'Yellow',
+      orange: 'Orange',
+      blue: 'Blue',
+      green: 'Green',
+      purple: 'Purple',
+      aqua: 'Aqua',
+    },
+    skins: {
+      flat: 'Plain',
+      ring: 'Ring',
+      star: 'Star',
+      diamond: 'Diamond',
+      target: 'Target',
+      bolt: 'Bolt',
+    },
+  },
+  stats: {
+    title: 'Stats & History',
+    win: 'Win',
+    lose: 'Lose',
+    draw: 'Draw',
+    moveLog: 'Move History',
+    emptyLog: 'No moves yet.',
+    columnPrefix: 'Column',
+  },
+  result: {
+    title: 'Match Result',
+    titles: {
+      win: 'YOU WIN',
+      lose: 'AI WINS',
+      draw: 'DRAW',
+    },
+    winSub: 'Four discs connected in a row.',
+    winSubNamed: (name) => `${name} connected 4 in a row.`,
+    loseSub: 'AI connected 4 in a row.',
+    drawSub: 'Board is full with no winner.',
+    playAgain: 'Play again',
+    preparing: 'Preparing...',
+    share: 'Share result',
+  },
+  board: {
+    cellEmpty: (row, col) => `Row ${row} column ${col}, empty`,
+    cellOccupied: (row, col, color) =>
+      `Row ${row} column ${col}, ${color} disc`,
+  },
+  notes: {
+    loadError:
+      'Failed to load model artifact from public/models/. Falling back to heuristic opponent.',
+    trainedLead: (model, episode) =>
+      `Opponent uses trained${model} model${episode} from `,
+    trainedTail: ', evaluated in your browser.',
+    missingLead: 'No model artifact found. Run training and copy ',
+    missingOr: ' or ',
+    missingTo: ' to ',
+    missingTail: ', then reload. Using heuristic opponent for now.',
+    heuristicLead: 'Opponent uses benchmark weights from ',
+    heuristicTail: (stats) =>
+      `, not a trained model. Current record: ${stats.win}W / ${stats.lose}L / ${stats.draw}D.`,
+    random: 'Opponent picks legal columns at random. Useful as a lower bound.',
+  },
+  share: {
+    captions: {
+      win: 'I just beat the trained Connect 4 RL agent. Can you?',
+      lose: 'This Connect 4 RL agent is tough to beat. Think you can do better?',
+      draw: 'Played Connect 4 until the board filled up — draw!',
+    },
+    downloaded:
+      'Image saved to Downloads. Open Instagram, choose Story, and add it from your gallery.',
+    shared: 'Shared successfully.',
+    failed: 'Could not generate result image. Please try again.',
+    cardKicker: 'CONNECT 4  ·  REINFORCEMENT LEARNING',
+    cardNotes: {
+      win: 'Connected four discs before the AI.',
+      lose: 'The AI connected four first. Try again!',
+      draw: 'Board full with no winner.',
+    },
+    cardWin: 'WIN',
+    cardLose: 'LOSE',
+    cardDraw: 'DRAW',
+    cardCta: 'Can you beat the AI?',
+    cardFooter: 'Machine Learning Project · Informatics Engineering ITERA',
+    fileName: 'sigenfo-result.png',
+    shareTitle: 'SIGENFO Connect 4',
+    canvasUnsupported: 'Canvas is not supported by this browser.',
+    blobFailed: 'Failed to create result image.',
+  },
+}

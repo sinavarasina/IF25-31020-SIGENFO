@@ -1,7 +1,6 @@
 import type { OpponentKind } from '@/agent/opponent'
-import { OPPONENT_LABELS } from '@/agent/opponent'
+import type { Messages } from '@/i18n/types'
 import type { ModelArtifact } from '@/model/artifact'
-import { modelLabel } from '@/model/catalog'
 import type {
   LoadedModelMap,
   ModelCatalogEntry,
@@ -21,6 +20,7 @@ export function resolveActiveOpponent(
   savedModel: TrainedModelId | null,
   models: LoadedModelMap,
   available: readonly ModelCatalogEntry[],
+  t: Messages,
 ): ActiveOpponentState {
   const selectedModel =
     savedModel && models[savedModel] ? savedModel : (available[0]?.id ?? null)
@@ -31,7 +31,7 @@ export function resolveActiveOpponent(
     preferred === 'trained' && !artifact ? 'heuristic' : preferred
   const label =
     active === 'trained' && selectedModel
-      ? modelLabel(selectedModel)
-      : OPPONENT_LABELS[active]
+      ? t.models.labels[selectedModel]
+      : t.opponents.labels[active]
   return { selectedModel, artifact, preferred, active, label }
 }

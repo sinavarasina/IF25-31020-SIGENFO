@@ -21,6 +21,12 @@ body {
   background: var(--bg);
 }
 
+menu {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 button {
   font: inherit;
   font-size: 13px;

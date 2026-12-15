@@ -31,63 +31,37 @@ export const DEFAULT_APPEARANCE: Appearance = {
 
 export const PALETTES: readonly {
   id: PaletteId
-  label: string
   swatches: readonly [string, string, string]
 }[] = [
-  {
-    id: 'gruvbox',
-    label: 'Gruvbox',
-    swatches: ['#282828', '#fb4934', '#fabd2f'],
-  },
-  {
-    id: 'nord',
-    label: 'Nord',
-    swatches: ['#2e3440', '#bf616a', '#ebcb8b'],
-  },
-  {
-    id: 'catppuccin',
-    label: 'Catppuccin',
-    swatches: ['#1e1e2e', '#f38ba8', '#f9e2af'],
-  },
-  {
-    id: 'everforest',
-    label: 'Everforest',
-    swatches: ['#2d353b', '#e67e80', '#dbbc7f'],
-  },
-  {
-    id: 'solarized',
-    label: 'Solarized',
-    swatches: ['#002b36', '#dc322f', '#b58900'],
-  },
+  { id: 'gruvbox', swatches: ['#282828', '#fb4934', '#fabd2f'] },
+  { id: 'nord', swatches: ['#2e3440', '#bf616a', '#ebcb8b'] },
+  { id: 'catppuccin', swatches: ['#1e1e2e', '#f38ba8', '#f9e2af'] },
+  { id: 'everforest', swatches: ['#2d353b', '#e67e80', '#dbbc7f'] },
+  { id: 'solarized', swatches: ['#002b36', '#dc322f', '#b58900'] },
 ]
 
 export const DISC_COLORS: readonly {
   id: DiscColorId
-  label: string
   token: string
 }[] = [
-  { id: 'red', label: 'Merah', token: 'var(--c-red)' },
-  { id: 'yellow', label: 'Kuning', token: 'var(--c-yellow)' },
-  { id: 'orange', label: 'Oranye', token: 'var(--c-orange)' },
-  { id: 'blue', label: 'Biru', token: 'var(--c-blue)' },
-  { id: 'green', label: 'Hijau', token: 'var(--c-green)' },
-  { id: 'purple', label: 'Ungu', token: 'var(--c-purple)' },
-  { id: 'aqua', label: 'Aqua', token: 'var(--c-aqua)' },
+  { id: 'red', token: 'var(--c-red)' },
+  { id: 'yellow', token: 'var(--c-yellow)' },
+  { id: 'orange', token: 'var(--c-orange)' },
+  { id: 'blue', token: 'var(--c-blue)' },
+  { id: 'green', token: 'var(--c-green)' },
+  { id: 'purple', token: 'var(--c-purple)' },
+  { id: 'aqua', token: 'var(--c-aqua)' },
 ]
 
-export const DISC_SKINS: readonly { id: DiscSkinId; label: string }[] = [
-  { id: 'flat', label: 'Polos' },
-  { id: 'ring', label: 'Cincin' },
-  { id: 'star', label: 'Bintang' },
-  { id: 'diamond', label: 'Wajik' },
-  { id: 'target', label: 'Target' },
-  { id: 'bolt', label: 'Petir' },
+export const DISC_SKINS: readonly DiscSkinId[] = [
+  'flat',
+  'ring',
+  'star',
+  'diamond',
+  'target',
+  'bolt',
 ]
 
 export function discColorToken(id: DiscColorId): string {
   return DISC_COLORS.find((c) => c.id === id)?.token ?? 'var(--c-red)'
-}
-
-export function discColorLabel(id: DiscColorId): string {
-  return DISC_COLORS.find((c) => c.id === id)?.label ?? id
 }

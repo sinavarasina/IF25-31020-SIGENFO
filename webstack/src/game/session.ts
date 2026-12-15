@@ -5,12 +5,6 @@ export type GameResult = 'win' | 'lose' | 'draw'
 export type Status = 'playing' | GameResult
 export type Stats = { win: number; lose: number; draw: number }
 
-export const RESULT_TITLE: Record<GameResult, string> = {
-  win: 'KAMU MENANG',
-  lose: 'AI MENANG',
-  draw: 'SERI',
-}
-
 export type MoveRecord = {
   id: number
   player: Player

@@ -53,7 +53,7 @@ export function AppDialogs(props: AppDialogsProps) {
         availableModels={model.available}
         models={model.models}
         episode={opp.artifact?.episode ?? null}
-        modelError={model.error}
+        modelHasError={model.hasError}
         stats={profile.stats}
         onOpponentChange={props.onOpponentChange}
         onModelChange={props.onModelChange}

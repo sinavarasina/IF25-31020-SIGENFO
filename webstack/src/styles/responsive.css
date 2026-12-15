@@ -11,7 +11,7 @@
 }
 
 @media (orientation: landscape) and (max-height: 640px) {
-  .shell {
+  #root {
     padding: 8px 14px;
     flex-direction: row;
     align-items: center;
@@ -31,6 +31,10 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 6px;
+  }
+
+  .toolbar li button {
+    width: 100%;
   }
 
   .stage {
@@ -54,7 +58,7 @@
 }
 
 @media (max-width: 480px) {
-  .shell {
+  #root {
     padding: 10px 10px 16px;
   }
 

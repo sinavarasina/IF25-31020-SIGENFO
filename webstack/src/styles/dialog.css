@@ -81,6 +81,9 @@ dialog.sheet::backdrop {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
   text-align: center;
 }
 
@@ -91,7 +94,7 @@ dialog.sheet::backdrop {
   border-radius: 8px;
 }
 
-.stat-box b {
+.stat-box strong {
   display: block;
   font-size: 18px;
   font-variant-numeric: tabular-nums;
@@ -105,11 +108,11 @@ dialog.sheet::backdrop {
   color: var(--muted);
 }
 
-.stat-box.win b {
+.stat-box.win strong {
   color: var(--green);
 }
 
-.stat-box.lose b {
+.stat-box.lose strong {
   color: var(--red);
 }
 
@@ -125,6 +128,7 @@ dialog.sheet::backdrop {
 }
 
 .share-msg {
+  display: block;
   margin: 0;
   padding: 8px 10px;
   font-size: 12px;

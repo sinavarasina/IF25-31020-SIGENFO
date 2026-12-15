@@ -1,13 +1,8 @@
 import { useCallback, useState } from 'react'
+import type { GameResult, Session, Stats } from '@/game/session'
+import type { Messages } from '@/i18n/types'
 import { buildShareCard } from '@/share/card'
 import { shareImage } from '@/share/send'
-import type { GameResult, Session, Stats } from '@/game/session'
-
-const CAPTION: Record<GameResult, string> = {
-  win: 'Aku baru saja mengalahkan agen Connect 4 hasil training. Kamu berani coba?',
-  lose: 'Agen Connect 4-nya susah dikalahkan. Kamu bisa lebih baik?',
-  draw: 'Main Connect 4 sampai papan penuh, seri.',
-}
 
 export type ShareState = {
   sharing: boolean
@@ -20,6 +15,7 @@ export function useShare(
   session: Session,
   name: string,
   stats: Stats,
+  t: Messages,
 ): ShareState {
   const [sharing, setSharing] = useState(false)
   const [message, setMessage] = useState('')
@@ -40,24 +36,24 @@ export function useShare(
           name,
           winCells: session.winCells,
           stats,
+          messages: t,
         })
-        const outcome = await shareImage(blob, CAPTION[result])
-        if (outcome === 'downloaded') {
-          setMessage(
-            'Gambar tersimpan di folder Download. Buka Instagram, pilih Story, lalu tambahkan dari galeri.',
-          )
-        } else if (outcome === 'shared') {
-          setMessage('Berhasil dibagikan.')
-        }
+        const outcome = await shareImage(blob, {
+          fileName: t.share.fileName,
+          title: t.share.shareTitle,
+          text: t.share.captions[result],
+        })
+        if (outcome === 'downloaded') setMessage(t.share.downloaded)
+        else if (outcome === 'shared') setMessage(t.share.shared)
       } catch {
-        setMessage('Gagal membuat gambar hasil. Coba lagi.')
+        setMessage(t.share.failed)
       } finally {
         setSharing(false)
       }
     }
 
     void run()
-  }, [sharing, session, name, stats])
+  }, [sharing, session, name, stats, t])
 
   return { sharing, message, share, clear }
 }

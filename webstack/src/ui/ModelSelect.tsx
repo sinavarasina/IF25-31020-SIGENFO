@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { useI18n } from '@/i18n/context'
 import type {
   LoadedModelMap,
   ModelCatalogEntry,
@@ -18,13 +19,14 @@ export function ModelSelect({
   models,
   onChange,
 }: ModelSelectProps) {
+  const { t } = useI18n()
   const id = useId()
   if (available.length === 0) return null
 
   return (
-    <div className="model-field">
+    <p className="model-field">
       <label className="label" htmlFor={id}>
-        Model
+        {t.setup.model}
       </label>
       <select
         id={id}
@@ -35,15 +37,15 @@ export function ModelSelect({
       >
         {available.map((entry) => {
           const episode = models[entry.id]?.episode
-          const suffix = episode ? ` (ep ${episode})` : ''
+          const suffix = episode ? t.models.episodeShort(episode) : ''
           return (
             <option key={entry.id} value={entry.id}>
-              {entry.label}
+              {t.models.labels[entry.id]}
               {suffix}
             </option>
           )
         })}
       </select>
-    </div>
+    </p>
   )
 }

@@ -5,6 +5,7 @@
 }
 
 .palette-btn {
+  width: 100%;
   justify-content: space-between;
   padding: 8px 10px;
   font-size: 12px;
@@ -42,6 +43,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+.player-head h3 {
+  margin: 0;
   font-size: 12px;
   font-weight: 700;
 }
@@ -50,6 +55,10 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+.swatch-row li {
+  line-height: 0;
 }
 
 button.swatch {
@@ -74,6 +83,7 @@ button.swatch.active {
 }
 
 button.skin-btn {
+  width: 100%;
   padding: 6px 8px;
   font-size: 11px;
   justify-content: flex-start;
@@ -90,6 +100,9 @@ button.skin-btn.active {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .toggle-row {

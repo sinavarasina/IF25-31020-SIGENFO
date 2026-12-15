@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef } from 'react'
 import type { ReactNode } from 'react'
+import { useI18n } from '@/i18n/context'
 import { CloseIcon } from './Icons'
 
 export type SheetDialogProps = {
@@ -25,6 +26,7 @@ export function SheetDialog({
   onClose,
   children,
 }: SheetDialogProps) {
+  const { t } = useI18n()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
@@ -61,19 +63,19 @@ export function SheetDialog({
       onClose={onClose}
       {...({ closedby: 'any' } as Record<string, string>)}
     >
-      <div className="sheet-head">
+      <header className="sheet-head">
         <h2 id={titleId}>{title}</h2>
         <button
           type="button"
           className="icon-btn"
-          aria-label="Tutup"
-          title="Tutup"
+          aria-label={t.app.close}
+          title={t.app.close}
           onClick={onClose}
         >
           <CloseIcon />
         </button>
-      </div>
-      <div className="sheet-body">{children}</div>
+      </header>
+      <section className="sheet-body">{children}</section>
     </dialog>
   )
 }

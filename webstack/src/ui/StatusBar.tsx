@@ -1,6 +1,7 @@
 import { otherSide } from '@/game/board'
 import type { Player } from '@/game/board'
 import type { Status } from '@/game/session'
+import { useI18n } from '@/i18n/context'
 import type { Appearance } from '@/theme/appearance'
 import { DiscPiece } from './DiscPiece'
 
@@ -19,29 +20,30 @@ export function StatusBar({
   thinking,
   appearance,
 }: StatusBarProps) {
+  const { t } = useI18n()
   const agent = otherSide(human)
   const skinOf = (player: Player) =>
     player === 1 ? appearance.p1Skin : appearance.p2Skin
 
   let activePlayer: Player | null = human
-  let label = 'Giliranmu'
+  let label = t.status.yourTurn
 
   if (status === 'win') {
     activePlayer = human
-    label = 'Kamu menang'
+    label = t.status.youWin
   } else if (status === 'lose') {
     activePlayer = agent
-    label = 'AI menang'
+    label = t.status.aiWin
   } else if (status === 'draw') {
     activePlayer = null
-    label = 'Seri'
+    label = t.status.draw
   } else if (turn === agent) {
     activePlayer = agent
-    label = 'AI berpikir'
+    label = t.status.aiThinking
   }
 
   return (
-    <div className="status-text" role="status" aria-live="polite">
+    <output className="status-text" aria-live="polite">
       {activePlayer !== null && (
         <DiscPiece
           player={activePlayer}
@@ -51,6 +53,6 @@ export function StatusBar({
       )}
       <span>{label}</span>
       {thinking && <span className="spinner" aria-hidden="true" />}
-    </div>
+    </output>
   )
 }

@@ -1,9 +1,6 @@
-import {
-  OPPONENT_HINTS,
-  OPPONENT_LABELS,
-  OPPONENT_ORDER,
-} from '@/agent/opponent'
+import { OPPONENT_ORDER } from '@/agent/opponent'
 import type { OpponentKind } from '@/agent/opponent'
+import { useI18n } from '@/i18n/context'
 import type {
   LoadedModelMap,
   ModelCatalogEntry,
@@ -33,31 +30,36 @@ export function OpponentPicker({
   onChange,
   onModelChange,
 }: OpponentPickerProps) {
+  const { t } = useI18n()
+
   return (
     <>
-      <p className="label">Lawan</p>
-      <div className="seg" role="group" aria-label="Pilih lawan">
-        {OPPONENT_ORDER.map((kind) => {
-          const unavailable = kind === 'trained' && !trained
-          return (
-            <button
-              key={kind}
-              type="button"
-              className={value === kind ? 'active' : ''}
-              aria-pressed={value === kind}
-              disabled={unavailable}
-              title={
-                unavailable
-                  ? 'Belum ada artefak model di public/models/'
-                  : OPPONENT_HINTS[kind]
-              }
-              onClick={() => onChange(kind)}
-            >
-              {OPPONENT_LABELS[kind]}
-            </button>
-          )
-        })}
-      </div>
+      <fieldset className="control-group">
+        <legend className="label">{t.setup.opponent}</legend>
+        <menu className="seg">
+          {OPPONENT_ORDER.map((kind) => {
+            const unavailable = kind === 'trained' && !trained
+            return (
+              <li key={kind}>
+                <button
+                  type="button"
+                  className={value === kind ? 'active' : ''}
+                  aria-pressed={value === kind}
+                  disabled={unavailable}
+                  title={
+                    unavailable
+                      ? t.setup.modelUnavailable
+                      : t.opponents.hints[kind]
+                  }
+                  onClick={() => onChange(kind)}
+                >
+                  {t.opponents.labels[kind]}
+                </button>
+              </li>
+            )
+          })}
+        </menu>
+      </fieldset>
       {value === 'trained' && trained && (
         <ModelSelect
           value={selectedModel}

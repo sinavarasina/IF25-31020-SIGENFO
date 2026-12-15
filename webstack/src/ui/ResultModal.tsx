@@ -1,6 +1,8 @@
-import { RESULT_TITLE } from '@/game/session'
 import type { GameResult, Stats } from '@/game/session'
+import { useI18n } from '@/i18n/context'
+import type { Messages } from '@/i18n/types'
 import { SheetDialog } from './SheetDialog'
+import { StatsSummary } from './StatsSummary'
 
 export type ResultModalProps = {
   open: boolean
@@ -14,55 +16,51 @@ export type ResultModalProps = {
   onClose: () => void
 }
 
-const subtitle = (result: GameResult, name: string): string => {
+const subtitle = (result: GameResult, name: string, t: Messages): string => {
   const who = name.trim()
   if (result === 'win') {
-    return who ? `${who} menyusun 4 sejajar.` : 'Empat kepingan sejajar.'
+    return who ? t.result.winSubNamed(who) : t.result.winSub
   }
-  if (result === 'lose') return 'AI menyusun 4 sejajar.'
-  return 'Papan penuh tanpa pemenang.'
+  if (result === 'lose') return t.result.loseSub
+  return t.result.drawSub
 }
 
 export function ResultModal(props: ResultModalProps) {
   const { open, result, name, stats, sharing, message, onClose } = props
+  const { t } = useI18n()
 
   return (
-    <SheetDialog open={open} title="Hasil Pertandingan" onClose={onClose}>
-      <div className="result-head">
-        <p className={`result-title ${result}`}>{RESULT_TITLE[result]}</p>
-        <p className="result-sub">{subtitle(result, name)}</p>
-      </div>
+    <SheetDialog open={open} title={t.result.title} onClose={onClose}>
+      <header className="result-head">
+        <h3 className={`result-title ${result}`}>{t.result.titles[result]}</h3>
+        <p className="result-sub">{subtitle(result, name, t)}</p>
+      </header>
 
-      <div className="stats-grid">
-        <div className="stat-box win">
-          <b>{stats.win}</b>
-          <span>Menang</span>
-        </div>
-        <div className="stat-box lose">
-          <b>{stats.lose}</b>
-          <span>Kalah</span>
-        </div>
-        <div className="stat-box">
-          <b>{stats.draw}</b>
-          <span>Seri</span>
-        </div>
-      </div>
+      <StatsSummary stats={stats} />
 
-      <div className="sheet-actions">
-        <button
-          type="button"
-          className="primary"
-          onClick={props.onReplay}
-          autoFocus
-        >
-          Main lagi
-        </button>
-        <button type="button" onClick={props.onShare} disabled={sharing}>
-          {sharing ? 'Menyiapkan...' : 'Bagikan hasil'}
-        </button>
-      </div>
+      <menu className="sheet-actions">
+        <li>
+          <button
+            type="button"
+            className="primary"
+            onClick={props.onReplay}
+            autoFocus
+          >
+            {t.result.playAgain}
+          </button>
+        </li>
+        <li>
+          <button type="button" onClick={props.onShare} disabled={sharing}>
+            {sharing ? t.result.preparing : t.result.share}
+          </button>
+        </li>
+      </menu>
 
-      {message && <p className="share-msg">{message}</p>}
+      {message && (
+        <output className="share-msg" aria-live="polite">
+          {message}
+        </output>
+      )}
     </SheetDialog>
   )
 }

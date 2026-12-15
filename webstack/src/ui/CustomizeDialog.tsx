@@ -1,3 +1,4 @@
+import { useI18n } from '@/i18n/context'
 import { PALETTES } from '@/theme/appearance'
 import type { Appearance } from '@/theme/appearance'
 import { PlayerCustomBlock } from './PlayerCustomBlock'
@@ -19,36 +20,39 @@ export function CustomizeDialog({
   onReset,
   onClose,
 }: CustomizeDialogProps) {
+  const { t } = useI18n()
+
   return (
-    <SheetDialog open={open} title="Tema & Tampilan" onClose={onClose}>
-      <div>
-        <p className="label">Palet Warna</p>
-        <div className="palette-grid" role="group" aria-label="Palet warna">
+    <SheetDialog open={open} title={t.customize.title} onClose={onClose}>
+      <fieldset className="control-group">
+        <legend className="label">{t.customize.palette}</legend>
+        <menu className="palette-grid">
           {PALETTES.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={
-                appearance.palette === item.id
-                  ? 'palette-btn active'
-                  : 'palette-btn'
-              }
-              aria-pressed={appearance.palette === item.id}
-              onClick={() => onUpdate({ palette: item.id })}
-            >
-              <span>{item.label}</span>
-              <span className="palette-dots" aria-hidden="true">
-                {item.swatches.map((hex) => (
-                  <span key={hex} style={{ background: hex }} />
-                ))}
-              </span>
-            </button>
+            <li key={item.id}>
+              <button
+                type="button"
+                className={
+                  appearance.palette === item.id
+                    ? 'palette-btn active'
+                    : 'palette-btn'
+                }
+                aria-pressed={appearance.palette === item.id}
+                onClick={() => onUpdate({ palette: item.id })}
+              >
+                <span>{t.customize.palettes[item.id]}</span>
+                <span className="palette-dots" aria-hidden="true">
+                  {item.swatches.map((hex) => (
+                    <span key={hex} style={{ background: hex }} />
+                  ))}
+                </span>
+              </button>
+            </li>
           ))}
-        </div>
-      </div>
+        </menu>
+      </fieldset>
       <PlayerCustomBlock
         player={1}
-        title="Pemain 1"
+        title={t.customize.player1}
         color={appearance.p1Color}
         skin={appearance.p1Skin}
         onColor={(p1Color) => onUpdate({ p1Color })}
@@ -56,7 +60,7 @@ export function CustomizeDialog({
       />
       <PlayerCustomBlock
         player={2}
-        title="Pemain 2"
+        title={t.customize.player2}
         color={appearance.p2Color}
         skin={appearance.p2Skin}
         onColor={(p2Color) => onUpdate({ p2Color })}
@@ -64,7 +68,7 @@ export function CustomizeDialog({
       />
       <UiPrefsBlock appearance={appearance} onUpdate={onUpdate} />
       <button type="button" onClick={onReset}>
-        Reset Default Gruvbox
+        {t.customize.reset}
       </button>
     </SheetDialog>
   )

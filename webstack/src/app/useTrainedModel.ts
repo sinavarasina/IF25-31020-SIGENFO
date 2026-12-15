@@ -5,7 +5,7 @@ import type { LoadedModelMap, ModelCatalogEntry } from '@/model/catalog'
 export type TrainedModels = {
   models: LoadedModelMap
   available: readonly ModelCatalogEntry[]
-  error: string
+  hasError: boolean
   loading: boolean
 }
 
@@ -15,7 +15,7 @@ export type TrainedModels = {
  */
 export function useTrainedModel(): TrainedModels {
   const [models, setModels] = useState<LoadedModelMap>({})
-  const [error, setError] = useState('')
+  const [hasError, setHasError] = useState(false)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -25,12 +25,12 @@ export function useTrainedModel(): TrainedModels {
         const result = await loadModelCatalog()
         if (cancelled) return
         setModels(result.models)
-        setError(result.errors.join(' '))
+        setHasError(result.hasError)
         setLoading(false)
-      } catch (err) {
+      } catch {
         if (cancelled) return
         setModels({})
-        setError((err as Error).message)
+        setHasError(true)
         setLoading(false)
       }
     }
@@ -45,5 +45,5 @@ export function useTrainedModel(): TrainedModels {
     [models],
   )
 
-  return { models, available, error, loading }
+  return { models, available, hasError, loading }
 }

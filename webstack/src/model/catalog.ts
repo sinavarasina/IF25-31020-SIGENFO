@@ -5,7 +5,6 @@ export type TrainedModelId = 'q-network' | 'linear-q'
 
 export type ModelCatalogEntry = {
   id: TrainedModelId
-  label: string
   urls: readonly string[]
 }
 
@@ -13,7 +12,7 @@ export type LoadedModelMap = Partial<Record<TrainedModelId, ModelArtifact>>
 
 export type CatalogResult = {
   models: LoadedModelMap
-  errors: string[]
+  hasError: boolean
 }
 
 const BASE = `${import.meta.env.BASE_URL}models/`
@@ -21,12 +20,10 @@ const BASE = `${import.meta.env.BASE_URL}models/`
 export const MODEL_CATALOG: readonly ModelCatalogEntry[] = [
   {
     id: 'q-network',
-    label: 'Q-Network',
     urls: [`${BASE}q-network.json`, `${BASE}model.json`],
   },
   {
     id: 'linear-q',
-    label: 'Q-Learning',
     urls: [
       `${BASE}linear-q.json`,
       `${BASE}model_weights.json`,
@@ -34,10 +31,6 @@ export const MODEL_CATALOG: readonly ModelCatalogEntry[] = [
     ],
   },
 ]
-
-export function modelLabel(id: TrainedModelId): string {
-  return MODEL_CATALOG.find((entry) => entry.id === id)?.label ?? id
-}
 
 export async function loadModelCatalog(): Promise<CatalogResult> {
   const cache = new Map<string, Promise<unknown | null>>()
@@ -50,7 +43,7 @@ export async function loadModelCatalog(): Promise<CatalogResult> {
   }
 
   const models: LoadedModelMap = {}
-  const errors: string[] = []
+  let hasError = false
 
   await Promise.all(
     MODEL_CATALOG.map(async (entry) => {
@@ -62,14 +55,12 @@ export async function loadModelCatalog(): Promise<CatalogResult> {
           if (artifact.scheme !== entry.id) continue
           models[entry.id] = artifact
           return
-        } catch (error) {
-          if (url.endsWith(`/${entry.id}.json`)) {
-            errors.push(`${entry.label}: ${(error as Error).message}`)
-          }
+        } catch {
+          if (url.endsWith(`/${entry.id}.json`)) hasError = true
         }
       }
     }),
   )
 
-  return { models, errors }
+  return { models, hasError }
 }

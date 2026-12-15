@@ -2,12 +2,14 @@ import { useId } from 'react'
 import type { OpponentKind } from '@/agent/opponent'
 import type { FirstMove } from '@/game/first-move'
 import type { Stats } from '@/game/session'
+import { useI18n } from '@/i18n/context'
 import type {
   LoadedModelMap,
   ModelCatalogEntry,
   TrainedModelId,
 } from '@/model/catalog'
 import { FirstMovePicker } from './FirstMovePicker'
+import { LanguagePicker } from './LanguagePicker'
 import { OpponentNote } from './OpponentNote'
 import { OpponentPicker } from './OpponentPicker'
 import { SheetDialog } from './SheetDialog'
@@ -26,22 +28,23 @@ export type SetupDialogProps = {
   availableModels: readonly ModelCatalogEntry[]
   models: LoadedModelMap
   episode: number | null
-  modelError: string
+  modelHasError: boolean
   stats: Stats
   onOpponentChange: (kind: OpponentKind) => void
   onModelChange: (id: TrainedModelId) => void
 }
 
 export function SetupDialog(props: SetupDialogProps) {
+  const { t } = useI18n()
   const nameId = useId()
 
   return (
     <SheetDialog
       open={props.open}
-      title="Pengaturan Permainan"
+      title={t.setup.title}
       onClose={props.onClose}
     >
-      <div>
+      <section className="dialog-group">
         <OpponentPicker
           value={props.activeOpponent}
           trained={props.trained}
@@ -56,29 +59,31 @@ export function SetupDialog(props: SetupDialogProps) {
           trained={props.trained}
           scheme={props.selectedModel}
           episode={props.episode}
-          error={props.modelError}
+          hasError={props.modelHasError}
           stats={props.stats}
         />
-      </div>
+      </section>
 
       <FirstMovePicker
         value={props.firstMove}
         onChange={props.onFirstMoveChange}
       />
 
-      <div>
+      <LanguagePicker />
+
+      <p className="field-group">
         <label htmlFor={nameId} className="label field-label">
-          Nama Pemain
+          {t.setup.playerName}
         </label>
         <input
           id={nameId}
           type="text"
           value={props.name}
           maxLength={24}
-          placeholder="Opsional"
+          placeholder={t.setup.playerNamePlaceholder}
           onChange={(event) => props.onNameChange(event.target.value)}
         />
-      </div>
+      </p>
     </SheetDialog>
   )
 }

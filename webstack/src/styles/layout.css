@@ -1,4 +1,4 @@
-.shell {
+#root {
   min-height: 100dvh;
   max-width: 960px;
   margin: 0 auto;
@@ -38,6 +38,10 @@
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.toolbar li {
+  display: flex;
 }
 
 .pill {

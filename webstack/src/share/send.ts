@@ -1,6 +1,10 @@
 export type ShareOutcome = 'shared' | 'downloaded' | 'cancelled'
 
-const FILE_NAME = 'sigenfo-hasil.png'
+export type ShareMeta = {
+  fileName: string
+  title: string
+  text: string
+}
 
 /**
  * Coba lembar berbagi sistem (di ponsel muncul Instagram -> Story). Kalau
@@ -9,9 +13,9 @@ const FILE_NAME = 'sigenfo-hasil.png'
  */
 export async function shareImage(
   blob: Blob,
-  text: string,
+  meta: ShareMeta,
 ): Promise<ShareOutcome> {
-  const file = new File([blob], FILE_NAME, { type: 'image/png' })
+  const file = new File([blob], meta.fileName, { type: 'image/png' })
   const nav = navigator as Navigator & {
     canShare?: (data?: ShareData) => boolean
     share?: (data: ShareData) => Promise<void>
@@ -19,7 +23,7 @@ export async function shareImage(
 
   if (nav.share && nav.canShare?.({ files: [file] })) {
     try {
-      await nav.share({ files: [file], title: 'SIGENFO Connect 4', text })
+      await nav.share({ files: [file], title: meta.title, text: meta.text })
       return 'shared'
     } catch (error) {
       if ((error as Error)?.name === 'AbortError') return 'cancelled'
@@ -29,7 +33,7 @@ export async function shareImage(
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
   anchor.href = url
-  anchor.download = FILE_NAME
+  anchor.download = meta.fileName
   document.body.appendChild(anchor)
   anchor.click()
   anchor.remove()

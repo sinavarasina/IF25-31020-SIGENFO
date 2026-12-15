@@ -1,6 +1,6 @@
 import type { OpponentKind } from '@/agent/opponent'
 import type { Stats } from '@/game/session'
-import { modelLabel } from '@/model/catalog'
+import { useI18n } from '@/i18n/context'
 import type { TrainedModelId } from '@/model/catalog'
 
 export type OpponentNoteProps = {
@@ -8,7 +8,7 @@ export type OpponentNoteProps = {
   trained: boolean
   scheme: TrainedModelId | null
   episode: number | null
-  error: string
+  hasError: boolean
   stats: Stats
 }
 
@@ -17,44 +17,46 @@ export function OpponentNote({
   trained,
   scheme,
   episode,
-  error,
+  hasError,
   stats,
 }: OpponentNoteProps) {
-  if (error && !trained) {
-    return <p className="note warn">{error}</p>
+  const { t } = useI18n()
+
+  if (hasError && !trained) {
+    return <p className="note warn">{t.notes.loadError}</p>
   }
   if (value === 'trained' && trained) {
-    const label = scheme ? ` ${modelLabel(scheme)}` : ''
-    const from = episode ? ` (episode ${episode})` : ''
+    const label = scheme ? ` ${t.models.labels[scheme]}` : ''
+    const from = episode ? t.models.episodeFull(episode) : ''
     return (
       <p className="note">
-        Lawan memakai model{label} hasil training{from} dari <code>train/</code>
-        , dihitung di browser.
+        {t.notes.trainedLead(label, from)}
+        <code>train/</code>
+        {t.notes.trainedTail}
       </p>
     )
   }
   if (value === 'trained' && !trained) {
     return (
       <p className="note warn">
-        Belum ada artefak model. Jalankan training lalu salin{' '}
-        <code>q-network.json</code> atau <code>linear-q.json</code> ke{' '}
-        <code>webstack/public/models/</code>, lalu muat ulang halaman. Sementara
-        memakai lawan heuristik.
+        {t.notes.missingLead}
+        <code>q-network.json</code>
+        {t.notes.missingOr}
+        <code>linear-q.json</code>
+        {t.notes.missingTo}
+        <code>webstack/public/models/</code>
+        {t.notes.missingTail}
       </p>
     )
   }
   if (value === 'heuristic') {
     return (
       <p className="note">
-        Lawan memakai bobot pembanding <code>evaluation/benchmark.py</code>,
-        bukan hasil training. Rekor sekarang {stats.win} menang / {stats.lose}{' '}
-        kalah / {stats.draw} seri.
+        {t.notes.heuristicLead}
+        <code>evaluation/benchmark.py</code>
+        {t.notes.heuristicTail(stats)}
       </p>
     )
   }
-  return (
-    <p className="note">
-      Lawan memilih kolom legal secara acak. Berguna sebagai pembanding bawah.
-    </p>
-  )
+  return <p className="note">{t.notes.random}</p>
 }

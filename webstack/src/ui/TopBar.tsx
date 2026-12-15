@@ -1,4 +1,5 @@
 import type { OpponentKind } from '@/agent/opponent'
+import { useI18n } from '@/i18n/context'
 import type { ResolvedScheme } from '@/theme/colorScheme'
 import {
   HistoryIcon,
@@ -32,75 +33,85 @@ export function TopBar({
   onOpenStats,
   onToggleScheme,
 }: TopBarProps) {
-  const themeLabel =
-    scheme === 'dark' ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'
+  const { t } = useI18n()
+  const themeLabel = scheme === 'dark' ? t.topbar.toLight : t.topbar.toDark
 
   return (
     <header className="topbar">
-      <div className="brand">
+      <section className="brand" aria-label={t.topbar.brandAria}>
         <h1>
-          Connect <span>4</span>
+          {t.app.brandMain} <span>{t.app.brandNum}</span>
         </h1>
         <button
           type="button"
           className="pill"
-          title="Ubah lawan dan model"
+          title={t.topbar.changeOpponent}
           onClick={onOpenSetup}
         >
           <span className={`dot ${activeOpponent}`} aria-hidden="true" />
           <span className="pill-text">
-            {loadingModel ? 'Memuat...' : opponentLabel}
+            {loadingModel ? t.app.loading : opponentLabel}
           </span>
         </button>
-      </div>
+      </section>
 
-      <div className="toolbar" role="toolbar" aria-label="Kontrol permainan">
-        <button
-          type="button"
-          className="icon-btn primary"
-          aria-label="Mulai ulang"
-          title="Mulai ulang"
-          onClick={onRestart}
-        >
-          <RestartIcon />
-        </button>
-        <button
-          type="button"
-          className="icon-btn"
-          aria-label="Pengaturan permainan"
-          title="Pengaturan"
-          onClick={onOpenSetup}
-        >
-          <SlidersIcon />
-        </button>
-        <button
-          type="button"
-          className="icon-btn"
-          aria-label="Kustomisasi tema dan kepingan"
-          title="Tema & Skin"
-          onClick={onOpenCustomize}
-        >
-          <PaletteIcon />
-        </button>
-        <button
-          type="button"
-          className="icon-btn"
-          aria-label="Statistik dan riwayat"
-          title="Statistik & Riwayat"
-          onClick={onOpenStats}
-        >
-          <HistoryIcon />
-        </button>
-        <button
-          type="button"
-          className="icon-btn"
-          aria-label={themeLabel}
-          title={themeLabel}
-          onClick={onToggleScheme}
-        >
-          {scheme === 'dark' ? <SunIcon /> : <MoonIcon />}
-        </button>
-      </div>
+      <menu className="toolbar" aria-label={t.topbar.controls}>
+        <li>
+          <button
+            type="button"
+            className="icon-btn primary"
+            aria-label={t.topbar.restart}
+            title={t.topbar.restart}
+            onClick={onRestart}
+          >
+            <RestartIcon />
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={t.topbar.setupAria}
+            title={t.topbar.setupTitle}
+            onClick={onOpenSetup}
+          >
+            <SlidersIcon />
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={t.topbar.customizeAria}
+            title={t.topbar.customizeTitle}
+            onClick={onOpenCustomize}
+          >
+            <PaletteIcon />
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={t.topbar.statsAria}
+            title={t.topbar.statsTitle}
+            onClick={onOpenStats}
+          >
+            <HistoryIcon />
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={themeLabel}
+            title={themeLabel}
+            onClick={onToggleScheme}
+          >
+            {scheme === 'dark' ? <SunIcon /> : <MoonIcon />}
+          </button>
+        </li>
+      </menu>
     </header>
   )
 }

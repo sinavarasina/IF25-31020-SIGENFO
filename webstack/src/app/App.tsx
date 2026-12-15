@@ -3,10 +3,12 @@ import type { OpponentKind } from '@/agent/opponent'
 import { resolveActiveOpponent } from '@/app/resolveOpponent'
 import { useAppearance } from '@/app/useAppearance'
 import { useGame } from '@/app/useGame'
+import { useLocale } from '@/app/useLocale'
 import { useProfile } from '@/app/useProfile'
 import { useShare } from '@/app/useShare'
 import { useTrainedModel } from '@/app/useTrainedModel'
 import type { FirstMove } from '@/game/first-move'
+import { I18nProvider } from '@/i18n/I18nProvider'
 import type { TrainedModelId } from '@/model/catalog'
 import { AppDialogs } from '@/ui/AppDialogs'
 import type { ActiveSheet } from '@/ui/AppDialogs'
@@ -14,6 +16,7 @@ import { GameStage } from '@/ui/GameStage'
 import { TopBar } from '@/ui/TopBar'
 
 export function App() {
+  const i18n = useLocale()
   const profile = useProfile()
   const model = useTrainedModel()
   const ui = useAppearance()
@@ -22,9 +25,10 @@ export function App() {
     profile.trainedModel,
     model.models,
     model.available,
+    i18n.t,
   )
   const game = useGame(opp.active, opp.artifact, profile.firstMove)
-  const share = useShare(game.session, profile.name, profile.stats)
+  const share = useShare(game.session, profile.name, profile.stats, i18n.t)
   const [sheet, setSheet] = useState<ActiveSheet>(null)
   const [dismissedGameId, setDismissedGameId] = useState<number | null>(null)
   const recordedGameId = useRef<number | null>(null)
@@ -66,7 +70,7 @@ export function App() {
   }, [status, game.gameId, record])
 
   return (
-    <main className="shell">
+    <I18nProvider value={i18n}>
       <TopBar
         activeOpponent={opp.active}
         opponentLabel={opp.label}
@@ -106,6 +110,6 @@ export function App() {
         onFirstMoveChange={chooseFirstMove}
         onReplay={nextGame}
       />
-    </main>
+    </I18nProvider>
   )
 }

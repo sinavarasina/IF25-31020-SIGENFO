@@ -13,18 +13,6 @@ export const OPPONENT_ORDER: readonly OpponentKind[] = [
   'random',
 ]
 
-export const OPPONENT_LABELS: Record<OpponentKind, string> = {
-  trained: 'Model terlatih',
-  heuristic: 'Heuristik',
-  random: 'Acak',
-}
-
-export const OPPONENT_HINTS: Record<OpponentKind, string> = {
-  trained: 'Model hasil training (linear-q atau q-network) di train/.',
-  heuristic: 'Bobot pembanding dari evaluation/benchmark.py.',
-  random: 'Kolom legal dipilih acak.',
-}
-
 /** Satu keputusan langkah dari lawan, selalu dari sudut pandang pelangkah. */
 export function opponentMove(
   kind: OpponentKind,

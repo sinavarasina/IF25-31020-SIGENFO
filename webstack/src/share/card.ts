@@ -1,14 +1,8 @@
 import type { Board, Coord } from '@/game/board'
-import { RESULT_TITLE } from '@/game/session'
 import type { GameResult, Stats } from '@/game/session'
+import type { Messages } from '@/i18n/types'
 import { paintBoard } from './drawBoard'
-import {
-  CARD_FONT,
-  CARD_HEIGHT,
-  CARD_WIDTH,
-  RESULT_COLOR,
-  RESULT_NOTE,
-} from './theme'
+import { CARD_FONT, CARD_HEIGHT, CARD_WIDTH, RESULT_COLOR } from './theme'
 
 export type CardInput = {
   board: Board
@@ -16,6 +10,7 @@ export type CardInput = {
   name: string
   winCells: Coord[]
   stats: Stats
+  messages: Messages
 }
 
 function paintBackground(ctx: CanvasRenderingContext2D): void {
@@ -41,18 +36,19 @@ function paintBackground(ctx: CanvasRenderingContext2D): void {
 }
 
 function paintHeader(ctx: CanvasRenderingContext2D, input: CardInput): void {
+  const { messages, result } = input
   ctx.textAlign = 'center'
   ctx.fillStyle = '#8b97b5'
   ctx.font = `600 30px ${CARD_FONT}`
-  ctx.fillText('CONNECT 4  ·  REINFORCEMENT LEARNING', CARD_WIDTH / 2, 190)
+  ctx.fillText(messages.share.cardKicker, CARD_WIDTH / 2, 190)
 
-  ctx.fillStyle = RESULT_COLOR[input.result]
+  ctx.fillStyle = RESULT_COLOR[result]
   ctx.font = `800 104px ${CARD_FONT}`
-  ctx.fillText(RESULT_TITLE[input.result], CARD_WIDTH / 2, 350)
+  ctx.fillText(messages.result.titles[result], CARD_WIDTH / 2, 350)
 
   ctx.fillStyle = '#c3cce0'
   ctx.font = `400 34px ${CARD_FONT}`
-  ctx.fillText(RESULT_NOTE[input.result], CARD_WIDTH / 2, 415)
+  ctx.fillText(messages.share.cardNotes[result], CARD_WIDTH / 2, 415)
 
   const name = input.name.trim().slice(0, 24)
   if (name) {
@@ -66,12 +62,13 @@ function paintFooter(
   ctx: CanvasRenderingContext2D,
   stats: Stats,
   boardBottom: number,
+  messages: Messages,
 ): void {
   const statsY = boardBottom + 150
   const columns = [
-    { label: 'MENANG', value: stats.win, color: '#22c55e' },
-    { label: 'KALAH', value: stats.lose, color: '#ef4444' },
-    { label: 'SERI', value: stats.draw, color: '#8b97b5' },
+    { label: messages.share.cardWin, value: stats.win, color: '#22c55e' },
+    { label: messages.share.cardLose, value: stats.lose, color: '#ef4444' },
+    { label: messages.share.cardDraw, value: stats.draw, color: '#8b97b5' },
   ]
   columns.forEach((entry, index) => {
     const centerX = CARD_WIDTH / 2 + (index - 1) * 250
@@ -85,14 +82,10 @@ function paintFooter(
 
   ctx.fillStyle = '#5c688a'
   ctx.font = `500 26px ${CARD_FONT}`
-  ctx.fillText('Kalahkan AI-nya?', CARD_WIDTH / 2, CARD_HEIGHT - 150)
+  ctx.fillText(messages.share.cardCta, CARD_WIDTH / 2, CARD_HEIGHT - 150)
   ctx.fillStyle = '#3b82f6'
   ctx.font = `700 30px ${CARD_FONT}`
-  ctx.fillText(
-    'Tugas Besar Machine Learning · Teknik Informatika ITERA',
-    CARD_WIDTH / 2,
-    CARD_HEIGHT - 105,
-  )
+  ctx.fillText(messages.share.cardFooter, CARD_WIDTH / 2, CARD_HEIGHT - 105)
 }
 
 /** Kartu 1080x1920 (9:16) supaya pas dipilih di lembar berbagi Instagram. */
@@ -102,18 +95,18 @@ export function buildShareCard(input: CardInput): Promise<Blob> {
   canvas.height = CARD_HEIGHT
   const ctx = canvas.getContext('2d')
   if (!ctx) {
-    return Promise.reject(new Error('Canvas tidak didukung browser ini.'))
+    return Promise.reject(new Error(input.messages.share.canvasUnsupported))
   }
 
   paintBackground(ctx)
   paintHeader(ctx, input)
   const boardBottom = paintBoard(ctx, input.board, input.winCells)
-  paintFooter(ctx, input.stats, boardBottom)
+  paintFooter(ctx, input.stats, boardBottom, input.messages)
 
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
       if (blob) resolve(blob)
-      else reject(new Error('Gagal membuat gambar hasil.'))
+      else reject(new Error(input.messages.share.blobFailed))
     }, 'image/png')
   })
 }

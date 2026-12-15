@@ -37,10 +37,10 @@ function readAppearance(): Appearance {
     const p2Color = DISC_COLORS.some((c) => c.id === parsed.p2Color)
       ? (parsed.p2Color as DiscColorId)
       : DEFAULT_APPEARANCE.p2Color
-    const p1Skin = DISC_SKINS.some((s) => s.id === parsed.p1Skin)
+    const p1Skin = DISC_SKINS.includes(parsed.p1Skin as DiscSkinId)
       ? (parsed.p1Skin as DiscSkinId)
       : DEFAULT_APPEARANCE.p1Skin
-    const p2Skin = DISC_SKINS.some((s) => s.id === parsed.p2Skin)
+    const p2Skin = DISC_SKINS.includes(parsed.p2Skin as DiscSkinId)
       ? (parsed.p2Skin as DiscSkinId)
       : DEFAULT_APPEARANCE.p2Skin
     const showMoveLog =

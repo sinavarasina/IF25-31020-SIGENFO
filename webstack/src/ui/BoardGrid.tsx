@@ -1,6 +1,7 @@
 import { COL_NAMES, COLS, ROWS } from '@/game/board'
 import type { Board, Coord } from '@/game/board'
-import { discColorLabel } from '@/theme/appearance'
+import { useI18n } from '@/i18n/context'
+import type { Messages } from '@/i18n/types'
 import type { Appearance } from '@/theme/appearance'
 import { DiscPiece } from './DiscPiece'
 
@@ -18,14 +19,12 @@ const cellLabel = (
   col: number,
   value: number,
   appearance: Appearance,
+  t: Messages,
 ): string => {
-  const where = `Baris ${row + 1} kolom ${COL_NAMES[col]}`
-  if (value === 0) return `${where}, kosong`
-  const color =
-    value === 1
-      ? discColorLabel(appearance.p1Color)
-      : discColorLabel(appearance.p2Color)
-  return `${where}, kepingan ${color}`
+  const colName = COL_NAMES[col]
+  if (value === 0) return t.board.cellEmpty(row + 1, colName)
+  const colorId = value === 1 ? appearance.p1Color : appearance.p2Color
+  return t.board.cellOccupied(row + 1, colName, t.customize.colors[colorId])
 }
 
 export function BoardGrid({
@@ -36,21 +35,22 @@ export function BoardGrid({
   appearance,
   onPlay,
 }: BoardGridProps) {
+  const { t } = useI18n()
   const winners = new Set(winCells.map(([row, col]) => `${row}:${col}`))
 
   return (
-    <div className="board-wrap">
+    <article className="board-wrap" aria-label={t.app.boardLabel}>
       {appearance.showColumnHints && (
-        <div className="col-peek" aria-hidden="true">
+        <ol className="col-peek" aria-hidden="true">
           {Array.from({ length: COLS }, (_, col) => (
-            <div key={col} className={legal.includes(col) ? 'peek on' : 'peek'}>
+            <li key={col} className={legal.includes(col) ? 'peek on' : 'peek'}>
               &#9660;
-            </div>
+            </li>
           ))}
-        </div>
+        </ol>
       )}
 
-      <div className="board" role="group" aria-label="Papan Connect 4">
+      <ol className="board" aria-label={t.app.boardLabel}>
         {Array.from({ length: ROWS }, (_, row) =>
           Array.from({ length: COLS }, (_, col) => {
             const value = board[row][col]
@@ -60,27 +60,28 @@ export function BoardGrid({
               lastMove !== null && lastMove[0] === row && lastMove[1] === col
 
             return (
-              <button
-                key={`${row}:${col}`}
-                type="button"
-                className={playable ? 'cell playable' : 'cell'}
-                disabled={!playable}
-                aria-label={cellLabel(row, col, value, appearance)}
-                onClick={() => onPlay(col)}
-              >
-                {value !== 0 && (
-                  <DiscPiece
-                    player={value}
-                    skin={value === 1 ? appearance.p1Skin : appearance.p2Skin}
-                    win={isWin}
-                    last={isLast}
-                  />
-                )}
-              </button>
+              <li key={`${row}:${col}`}>
+                <button
+                  type="button"
+                  className={playable ? 'cell playable' : 'cell'}
+                  disabled={!playable}
+                  aria-label={cellLabel(row, col, value, appearance, t)}
+                  onClick={() => onPlay(col)}
+                >
+                  {value !== 0 && (
+                    <DiscPiece
+                      player={value}
+                      skin={value === 1 ? appearance.p1Skin : appearance.p2Skin}
+                      win={isWin}
+                      last={isLast}
+                    />
+                  )}
+                </button>
+              </li>
             )
           }),
         )}
-      </div>
-    </div>
+      </ol>
+    </article>
   )
 }

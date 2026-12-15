@@ -1,4 +1,5 @@
 import type { Session, Stats } from '@/game/session'
+import { useI18n } from '@/i18n/context'
 import type { Appearance } from '@/theme/appearance'
 import { BoardGrid } from './BoardGrid'
 import { MoveLogList } from './MoveLogList'
@@ -25,13 +26,15 @@ export function GameStage({
   onPlay,
   onOpenStats,
 }: GameStageProps) {
+  const { t } = useI18n()
+
   return (
-    <section
+    <main
       className={appearance.showMoveLog ? 'stage with-log' : 'stage'}
-      aria-label="Area permainan"
+      aria-label={t.app.playArea}
     >
-      <div className="board-pane">
-        <div className="hud">
+      <section className="board-pane" aria-label={t.app.boardPane}>
+        <header className="hud">
           <StatusBar
             status={session.status}
             turn={session.turn}
@@ -43,15 +46,24 @@ export function GameStage({
             <button
               type="button"
               className="pill score-mini"
-              title="Buka statistik dan riwayat"
+              title={t.status.scoreTitle}
               onClick={onOpenStats}
             >
-              <span className="w">{stats.win}M</span>
-              <span className="l">{stats.lose}K</span>
-              <span className="d">{stats.draw}S</span>
+              <span className="w">
+                {stats.win}
+                {t.status.winShort}
+              </span>
+              <span className="l">
+                {stats.lose}
+                {t.status.loseShort}
+              </span>
+              <span className="d">
+                {stats.draw}
+                {t.status.drawShort}
+              </span>
             </button>
           )}
-        </div>
+        </header>
         <BoardGrid
           board={session.board}
           legal={legal}
@@ -60,11 +72,11 @@ export function GameStage({
           appearance={appearance}
           onPlay={onPlay}
         />
-      </div>
+      </section>
 
       {appearance.showMoveLog && (
-        <aside className="inline-log" aria-label="Riwayat langkah">
-          <p className="label">Riwayat langkah</p>
+        <aside className="inline-log" aria-label={t.stats.moveLog}>
+          <h2 className="label">{t.stats.moveLog}</h2>
           <MoveLogList
             moves={session.moves}
             human={session.human}
@@ -73,6 +85,6 @@ export function GameStage({
           />
         </aside>
       )}
-    </section>
+    </main>
   )
 }

@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import type { Player } from '@/game/board'
+import { useI18n } from '@/i18n/context'
 import { DISC_COLORS, DISC_SKINS } from '@/theme/appearance'
 import type { DiscColorId, DiscSkinId } from '@/theme/appearance'
 import { DiscPiece } from './DiscPiece'
@@ -21,39 +22,46 @@ export function PlayerCustomBlock({
   onColor,
   onSkin,
 }: PlayerCustomBlockProps) {
+  const { t } = useI18n()
+
   return (
-    <div className="player-custom">
-      <div className="player-head">
-        <span>{title}</span>
+    <section className="player-custom" aria-label={title}>
+      <header className="player-head">
+        <h3>{title}</h3>
         <DiscPiece player={player} skin={skin} variant="chip" />
-      </div>
-      <div className="swatch-row" role="group" aria-label={`Warna ${title}`}>
-        {DISC_COLORS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className={color === item.id ? 'swatch active' : 'swatch'}
-            aria-label={item.label}
-            aria-pressed={color === item.id}
-            title={item.label}
-            style={{ '--swatch-bg': item.token } as CSSProperties}
-            onClick={() => onColor(item.id)}
-          />
+      </header>
+      <menu className="swatch-row" aria-label={t.customize.colorAria(title)}>
+        {DISC_COLORS.map((item) => {
+          const label = t.customize.colors[item.id]
+          return (
+            <li key={item.id}>
+              <button
+                type="button"
+                className={color === item.id ? 'swatch active' : 'swatch'}
+                aria-label={label}
+                aria-pressed={color === item.id}
+                title={label}
+                style={{ '--swatch-bg': item.token } as CSSProperties}
+                onClick={() => onColor(item.id)}
+              />
+            </li>
+          )
+        })}
+      </menu>
+      <menu className="skin-row" aria-label={t.customize.skinAria(title)}>
+        {DISC_SKINS.map((id) => (
+          <li key={id}>
+            <button
+              type="button"
+              className={skin === id ? 'skin-btn active' : 'skin-btn'}
+              aria-pressed={skin === id}
+              onClick={() => onSkin(id)}
+            >
+              {t.customize.skins[id]}
+            </button>
+          </li>
         ))}
-      </div>
-      <div className="skin-row" role="group" aria-label={`Skin ${title}`}>
-        {DISC_SKINS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className={skin === item.id ? 'skin-btn active' : 'skin-btn'}
-            aria-pressed={skin === item.id}
-            onClick={() => onSkin(item.id)}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
-    </div>
+      </menu>
+    </section>
   )
 }

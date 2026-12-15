@@ -11,9 +11,3 @@ export const RESULT_COLOR: Record<GameResult, string> = {
   lose: '#ef4444',
   draw: '#8b97b5',
 }
-
-export const RESULT_NOTE: Record<GameResult, string> = {
-  win: 'Empat disc sejajar sebelum AI.',
-  lose: 'AI menyusun empat lebih dulu. Coba lagi!',
-  draw: 'Papan penuh, tidak ada yang menang.',
-}
