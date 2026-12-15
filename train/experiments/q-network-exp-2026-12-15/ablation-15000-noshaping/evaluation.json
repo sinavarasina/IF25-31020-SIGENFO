@@ -1,0 +1,145 @@
+{
+  "seed": 85,
+  "games_per_side": 100,
+  "models": {
+    "untrained": [
+      {
+        "opponent": "random",
+        "side": "player_0",
+        "games": 100,
+        "wins": 74,
+        "draws": 0,
+        "losses": 26,
+        "win_rate": 0.74,
+        "draw_rate": 0.0,
+        "loss_rate": 0.26
+      },
+      {
+        "opponent": "random",
+        "side": "player_1",
+        "games": 100,
+        "wins": 64,
+        "draws": 0,
+        "losses": 36,
+        "win_rate": 0.64,
+        "draw_rate": 0.0,
+        "loss_rate": 0.36
+      },
+      {
+        "opponent": "heuristic",
+        "side": "player_0",
+        "games": 100,
+        "wins": 0,
+        "draws": 0,
+        "losses": 100,
+        "win_rate": 0.0,
+        "draw_rate": 0.0,
+        "loss_rate": 1.0
+      },
+      {
+        "opponent": "heuristic",
+        "side": "player_1",
+        "games": 100,
+        "wins": 0,
+        "draws": 0,
+        "losses": 100,
+        "win_rate": 0.0,
+        "draw_rate": 0.0,
+        "loss_rate": 1.0
+      }
+    ],
+    "trained": [
+      {
+        "opponent": "random",
+        "side": "player_0",
+        "games": 100,
+        "wins": 89,
+        "draws": 0,
+        "losses": 11,
+        "win_rate": 0.89,
+        "draw_rate": 0.0,
+        "loss_rate": 0.11
+      },
+      {
+        "opponent": "random",
+        "side": "player_1",
+        "games": 100,
+        "wins": 79,
+        "draws": 0,
+        "losses": 21,
+        "win_rate": 0.79,
+        "draw_rate": 0.0,
+        "loss_rate": 0.21
+      },
+      {
+        "opponent": "heuristic",
+        "side": "player_0",
+        "games": 100,
+        "wins": 100,
+        "draws": 0,
+        "losses": 0,
+        "win_rate": 1.0,
+        "draw_rate": 0.0,
+        "loss_rate": 0.0
+      },
+      {
+        "opponent": "heuristic",
+        "side": "player_1",
+        "games": 100,
+        "wins": 100,
+        "draws": 0,
+        "losses": 0,
+        "win_rate": 1.0,
+        "draw_rate": 0.0,
+        "loss_rate": 0.0
+      }
+    ],
+    "heuristic": [
+      {
+        "opponent": "random",
+        "side": "player_0",
+        "games": 100,
+        "wins": 100,
+        "draws": 0,
+        "losses": 0,
+        "win_rate": 1.0,
+        "draw_rate": 0.0,
+        "loss_rate": 0.0
+      },
+      {
+        "opponent": "random",
+        "side": "player_1",
+        "games": 100,
+        "wins": 99,
+        "draws": 0,
+        "losses": 1,
+        "win_rate": 0.99,
+        "draw_rate": 0.0,
+        "loss_rate": 0.01
+      },
+      {
+        "opponent": "heuristic",
+        "side": "player_0",
+        "games": 100,
+        "wins": 100,
+        "draws": 0,
+        "losses": 0,
+        "win_rate": 1.0,
+        "draw_rate": 0.0,
+        "loss_rate": 0.0
+      },
+      {
+        "opponent": "heuristic",
+        "side": "player_1",
+        "games": 100,
+        "wins": 0,
+        "draws": 0,
+        "losses": 100,
+        "win_rate": 0.0,
+        "draw_rate": 0.0,
+        "loss_rate": 1.0
+      }
+    ]
+  },
+  "scheme": "q-network"
+}

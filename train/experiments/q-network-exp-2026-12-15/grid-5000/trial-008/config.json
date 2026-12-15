@@ -1,0 +1,30 @@
+{
+  "scheme": "q-network",
+  "run": {
+    "episodes": 5000,
+    "checkpoint_every": 500,
+    "validation_games": 25,
+    "test_games": 100,
+    "seed": 42
+  },
+  "params": {
+    "hidden_layers": 2,
+    "hidden_dim": 128,
+    "lr": 0.0003,
+    "gamma": 0.96,
+    "epsilon_start": 1.0,
+    "epsilon_end": 0.05,
+    "grad_clip": 1.0,
+    "use_shaping": true
+  },
+  "environment_sha256": "c069e6a828502a864752f0f3bdc3a17908db9e0346a3daacf49047c944fd6977",
+  "validation_seed": 84,
+  "test_seed": 85,
+  "heuristic_weights": [
+    10.0,
+    -8.0,
+    0.5,
+    2.0,
+    0.2
+  ]
+}
