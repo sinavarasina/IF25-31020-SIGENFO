@@ -8,7 +8,7 @@ import numpy as np
 from ...game.board import Observation
 from .features import FloatArray, legal_action_matrix
 from .network import (
-    ModelWeights,
+    NetworkWeights,
     backward_batch,
     forward_batch,
     score_legal_actions,
@@ -29,9 +29,9 @@ class Transition:
 
 @dataclass
 class QNetworkState:
-    model: ModelWeights
+    weights: NetworkWeights
     adam: AdamState
-    opponent_pool: list[ModelWeights] = field(default_factory=list)
+    opponent_pool: list[NetworkWeights] = field(default_factory=list)
     episode_trace: list[Transition] = field(default_factory=list)
     previous_obs: Observation | None = None
     previous_features: FloatArray | None = None
@@ -54,9 +54,7 @@ def select_action(
     temperature: float,
 ) -> int:
     actions, matrix = legal_action_matrix(observation)
-    scores = forward_batch(
-        state.model.layers, matrix, state.model.output_activation
-    ).outputs.reshape(-1)
+    scores = forward_batch(state.weights, matrix).outputs.reshape(-1)
     idx = pick_action_index(scores, rng, epsilon, temperature)
     state.previous_obs = _copy_observation(observation)
     state.previous_features = matrix[idx].copy()
@@ -73,7 +71,7 @@ def record_transition(
     if next_obs is None:
         next_value, done = 0.0, True
     else:
-        _, next_scores = score_legal_actions(state.model, next_obs)
+        _, next_scores = score_legal_actions(state.weights, next_obs)
         next_value, done = float(np.max(next_scores)), False
     state.episode_trace.append(
         Transition(state.previous_features, reward, next_value, done)
@@ -110,14 +108,12 @@ def apply_episode_update(
     targets = compute_lambda_targets(trace, params.gamma, params.td_lambda).reshape(
         -1, 1
     )
-    cache = forward_batch(state.model.layers, features, state.model.output_activation)
+    cache = forward_batch(state.weights, features)
     loss, d_loss = smooth_l1_batch(cache.outputs, targets)
-    grads = backward_batch(
-        state.model.layers, cache, d_loss, state.model.output_activation
-    )
+    grads = backward_batch(state.weights, cache, d_loss)
     clipped = clip_grad_norm(grads, params.grad_clip)
-    adamw_step(state.model.layers, state.adam, clipped, lr, params.weight_decay)
-    if not weights_are_finite(state.model.layers):
+    adamw_step(state.weights, state.adam, clipped, lr, params.weight_decay)
+    if not weights_are_finite(state.weights):
         raise ArithmeticError("Non-finite Q-network weights. Try a smaller lr.")
     state.total_loss += loss
     state.updates += len(trace)

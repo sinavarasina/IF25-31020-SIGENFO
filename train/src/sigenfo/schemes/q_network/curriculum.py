@@ -6,7 +6,7 @@ from ...game.board import Observation, legal_actions
 from ...game.policies import Policy, heuristic_policy, random_policy
 from ..contract import EpisodeContext
 from .learner import QNetworkState
-from .network import clone_model
+from .network import clone_weights
 from .policy import choose_q_action
 
 MAX_POOL_SIZE = 5
@@ -46,7 +46,7 @@ def choose_opponent(
             return noisy_heuristic_policy(rng, 0.12)
         if draw < 0.90:
             return lambda obs: choose_q_action(
-                state.model, obs, rng, epsilon, temperature
+                state.weights, obs, rng, epsilon, temperature
             )
         return random_policy(rng)
     if draw < 0.40:
@@ -56,7 +56,7 @@ def choose_opponent(
             sparring = rng.choice(state.opponent_pool)
             return lambda obs: choose_q_action(sparring, obs, rng, 0.05, 0.0)
         return noisy_heuristic_policy(rng, 0.10)
-    return lambda obs: choose_q_action(state.model, obs, rng, epsilon, temperature)
+    return lambda obs: choose_q_action(state.weights, obs, rng, epsilon, temperature)
 
 
 def maybe_record_pool_snapshot(
@@ -65,7 +65,7 @@ def maybe_record_pool_snapshot(
     interval = max(100, total_episodes // 12)
     if episode < max(1, int(total_episodes * 0.20)) or episode % interval != 0:
         return
-    state.opponent_pool.append(clone_model(state.model))
+    state.opponent_pool.append(clone_weights(state.weights))
     if len(state.opponent_pool) > MAX_POOL_SIZE:
         del state.opponent_pool[0]
 

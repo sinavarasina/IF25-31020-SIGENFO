@@ -16,7 +16,7 @@ from .learner import (
     record_transition,
     select_action,
 )
-from .network import ModelWeights, clone_model, init_model
+from .network import NetworkWeights, clone_weights, init_weights
 from .optimizer import init_adam
 from .params import (
     DEFAULT_GRID,
@@ -32,8 +32,8 @@ from .storage import SCHEME_NAME, load_policy, save_model
 
 
 def init_state(params: QNetworkParams, rng: Random) -> QNetworkState:
-    model = init_model(params.hidden_layers, params.hidden_dim, rng)
-    return QNetworkState(model=model, adam=init_adam(model.layers))
+    weights = init_weights(params.hidden_layers, params.hidden_dim, rng)
+    return QNetworkState(weights=weights, adam=init_adam(weights))
 
 
 def train_episode(
@@ -92,15 +92,15 @@ def train_episode(
     )
 
 
-def snapshot(state: QNetworkState) -> ModelWeights:
-    return clone_model(state.model)
+def snapshot(state: QNetworkState) -> NetworkWeights:
+    return clone_weights(state.weights)
 
 
-def make_policy(model: ModelWeights) -> PolicyFactory:
-    return lambda rng: q_network_policy(model, rng)
+def make_policy(weights: NetworkWeights) -> PolicyFactory:
+    return lambda rng: q_network_policy(weights, rng)
 
 
-Q_NETWORK_SCHEME: TrainingScheme[QNetworkState, ModelWeights, QNetworkParams] = (
+Q_NETWORK_SCHEME: TrainingScheme[QNetworkState, NetworkWeights, QNetworkParams] = (
     TrainingScheme(
         name=SCHEME_NAME,
         description="Shallow Vanilla Q-Network with Episodic Q(lambda)",

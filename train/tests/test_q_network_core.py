@@ -6,7 +6,11 @@ import pytest
 from sigenfo.game.board import COLS, ROWS, Observation, relative_board
 from sigenfo.schemes.q_network.features import TACTICAL_FEATURE_DIM, action_features
 from sigenfo.schemes.q_network.learner import Transition, compute_lambda_targets
-from sigenfo.schemes.q_network.network import backward_batch, forward_batch, init_model
+from sigenfo.schemes.q_network.network import (
+    backward_batch,
+    forward_batch,
+    init_weights,
+)
 from sigenfo.schemes.q_network.optimizer import smooth_l1_batch
 from sigenfo.schemes.q_network.params import QNetworkParams, parse_params
 from sigenfo.schemes.q_network.schedules import cosine_lr_at, epsilon_at, temperature_at
@@ -61,28 +65,22 @@ def test_tactical_features_symmetry_and_detection() -> None:
 
 
 def test_batch_numerical_gradient_linear_output() -> None:
-    model = init_model(hidden_layers=2, hidden_dim=8, rng=Random(11))
+    layers = init_weights(hidden_layers=2, hidden_dim=8, rng=Random(11))
     rng = np.random.default_rng(17)
     batch = rng.normal(size=(4, TACTICAL_FEATURE_DIM)).astype(np.float64)
     targets = np.asarray([[1.0], [-0.5], [0.25], [-1.0]], dtype=np.float64)
 
-    cache = forward_batch(model.layers, batch, model.output_activation)
+    cache = forward_batch(layers, batch)
     _, d_loss = smooth_l1_batch(cache.outputs, targets)
-    grads = backward_batch(model.layers, cache, d_loss, model.output_activation)
+    grads = backward_batch(layers, cache, d_loss)
     eps = 1e-6
-    for layer, grad in zip(model.layers, grads, strict=True):
+    for layer, grad in zip(layers, grads, strict=True):
         for coord in ((0, 0), (layer.weight.shape[0] - 1, layer.weight.shape[1] - 1)):
             orig = float(layer.weight[coord])
             layer.weight[coord] = orig + eps
-            loss_p, _ = smooth_l1_batch(
-                forward_batch(model.layers, batch, model.output_activation).outputs,
-                targets,
-            )
+            loss_p, _ = smooth_l1_batch(forward_batch(layers, batch).outputs, targets)
             layer.weight[coord] = orig - eps
-            loss_m, _ = smooth_l1_batch(
-                forward_batch(model.layers, batch, model.output_activation).outputs,
-                targets,
-            )
+            loss_m, _ = smooth_l1_batch(forward_batch(layers, batch).outputs, targets)
             layer.weight[coord] = orig
             numerical = (loss_p - loss_m) / (2.0 * eps)
             assert grad.weight[coord] == pytest.approx(numerical, rel=1e-4, abs=1e-6)

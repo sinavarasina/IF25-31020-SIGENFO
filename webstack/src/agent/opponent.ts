@@ -45,15 +45,7 @@ export function opponentMove(
   }
   if (kind === 'trained' && trained !== null) {
     if (trained.scheme === 'q-network') {
-      return chooseQNetworkColumn(
-        trained.layers,
-        trained.featureMode,
-        trained.outputActivation,
-        board,
-        mover,
-        legal,
-        random,
-      )
+      return chooseQNetworkColumn(trained.layers, board, mover, legal, random)
     }
     return chooseColumn(
       trained.weights,

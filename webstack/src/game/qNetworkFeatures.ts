@@ -2,8 +2,7 @@ import { COLS, ROWS } from './board'
 import { WINDOWS, WINDOWS_AT, landingCell } from './features'
 import { scanWindows } from './qNetworkScan'
 
-export const Q_NETWORK_FEATURE_MODE_TACTICAL = 'tactical-v1'
-export const Q_NETWORK_FEATURE_MODE_RAW = 'raw-board'
+export const Q_NETWORK_FEATURE_MODE = 'tactical-v1'
 
 export const TACTICAL_FEATURE_NAMES = [
   'win',

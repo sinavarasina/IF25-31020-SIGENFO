@@ -19,7 +19,6 @@ from .board_scan import playable_cells, scan_windows
 type FloatArray = ndarray[tuple[int, ...], dtype[float64]]
 
 FEATURE_MODE_TACTICAL = "tactical-v1"
-FEATURE_MODE_RAW = "raw-board"
 TACTICAL_FEATURE_NAMES = (
     "win",
     "blocked_opp_win",

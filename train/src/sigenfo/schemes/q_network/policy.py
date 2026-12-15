@@ -7,7 +7,7 @@ import numpy as np
 from ...game.board import Observation
 from ...game.policies import Policy
 from .features import FloatArray
-from .network import ModelWeights, score_legal_actions
+from .network import NetworkWeights, score_legal_actions
 
 
 def pick_action_index(
@@ -33,15 +33,15 @@ def pick_action_index(
 
 
 def choose_q_action(
-    model: ModelWeights,
+    weights: NetworkWeights,
     observation: Observation,
     rng: Random,
     epsilon: float,
     temperature: float = 0.0,
 ) -> int:
-    actions, scores = score_legal_actions(model, observation)
+    actions, scores = score_legal_actions(weights, observation)
     return actions[pick_action_index(scores, rng, epsilon, temperature)]
 
 
-def q_network_policy(model: ModelWeights, rng: Random) -> Policy:
-    return lambda obs: choose_q_action(model, obs, rng, 0.0, 0.0)
+def q_network_policy(weights: NetworkWeights, rng: Random) -> Policy:
+    return lambda obs: choose_q_action(weights, obs, rng, 0.0, 0.0)
