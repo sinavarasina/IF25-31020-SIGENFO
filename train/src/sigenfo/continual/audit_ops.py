@@ -86,6 +86,12 @@ def finalize_db_cycle(
     raw_rows: list[dict[str, Any]],
     artifacts_dir: Path,
 ) -> None:
+    for model_id in sorted(VALID_MODELS):
+        path = artifacts_dir / f"{model_id}.json"
+        if path.is_file():
+            artifact = read_json(path)
+            ep = int(artifact.get("episode", 0))
+            store.upsert_active_model(model_id, ep, artifact)
     ids = [str(r.get("match_id", "")) for r in raw_rows if r.get("match_id")]
     store.mark_consumed(ids)
     store.cleanup_expired_data()

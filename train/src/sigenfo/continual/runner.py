@@ -113,6 +113,8 @@ def run_continual_cycle(
         if any_promoted:
             update_manifest(artifacts_dir, tag, results, len(verified), new_traps)
         if store is not None:
+            for model_id in sorted(VALID_MODELS):
+                _ensure_prod_model(artifacts_dir, fallback_models_dir, model_id)
             finalize_db_cycle(store, raw_rows, artifacts_dir)
 
     summary = format_step_summary(tag, dry_run, len(verified), new_traps, results)

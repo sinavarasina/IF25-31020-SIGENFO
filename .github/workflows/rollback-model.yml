@@ -15,8 +15,6 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
   group: nightly-retrain
@@ -26,8 +24,6 @@ jobs:
   rollback:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    outputs:
-      should_deploy: ${{ steps.apply.outputs.should_deploy }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -54,7 +50,6 @@ jobs:
         run: uv sync --locked
 
       - name: Restore target snapshot and sync active_models in PostgreSQL
-        id: apply
         env:
           TARGET_REF: ${{ inputs.target_ref }}
           DRY_RUN: ${{ inputs.dry_run }}
@@ -64,7 +59,6 @@ jobs:
           RESOLVED=$(git -C _artifacts rev-parse --verify "${TARGET_REF}^{commit}")
           echo "Target ${TARGET_REF} resolves to ${RESOLVED}" >> "$GITHUB_STEP_SUMMARY"
           if [ "$DRY_RUN" = "true" ]; then
-            echo "should_deploy=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           for f in q-network.json linear-q.json; do
@@ -88,13 +82,3 @@ jobs:
           git commit -m "revert(models): rollback production models to ${TARGET_REF} (${TAG})"
           git tag -a "$TAG" -m "Rollback to ${TARGET_REF}"
           git push origin model-artifacts --follow-tags
-          echo "should_deploy=true" >> "$GITHUB_OUTPUT"
-
-  deploy:
-    needs: rollback
-    if: needs.rollback.outputs.should_deploy == 'true'
-    uses: ./.github/workflows/deploy-pages.yml
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
