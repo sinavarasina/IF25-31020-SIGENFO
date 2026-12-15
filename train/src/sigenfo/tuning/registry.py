@@ -2,9 +2,11 @@
 
 from .contract import TuningStrategy
 from .grid import GRID_STRATEGY
+from .random_search import RANDOM_STRATEGY
 
 STRATEGIES: dict[str, TuningStrategy] = {
     GRID_STRATEGY.name: GRID_STRATEGY,
+    RANDOM_STRATEGY.name: RANDOM_STRATEGY,
 }
 
 
