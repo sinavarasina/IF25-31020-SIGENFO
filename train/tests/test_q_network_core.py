@@ -3,23 +3,14 @@ from random import Random
 import numpy as np
 import pytest
 
-from sigenfo.game.board import COLS, ROWS, Observation
-from sigenfo.schemes.q_network.network import (
-    backward,
-    encode_observation,
-    flip_observation,
-    forward,
-    init_weights,
-)
-from sigenfo.schemes.q_network.optimizer import smooth_l1_loss_and_grad
-from sigenfo.schemes.q_network.params import QNetworkParams, epsilon_at, parse_params
-from sigenfo.schemes.q_network.shaping import (
-    BLOCK_REWARD,
-    CENTER_BONUS,
-    MISSED_BLOCK_PENALTY,
-    SINGLE_THREAT_REWARD,
-    compute_shaped_reward,
-)
+from sigenfo.game.board import COLS, ROWS, Observation, relative_board
+from sigenfo.schemes.q_network.features import TACTICAL_FEATURE_DIM, action_features
+from sigenfo.schemes.q_network.learner import Transition, compute_lambda_targets
+from sigenfo.schemes.q_network.network import backward_batch, forward_batch, init_model
+from sigenfo.schemes.q_network.optimizer import smooth_l1_batch
+from sigenfo.schemes.q_network.params import QNetworkParams, parse_params
+from sigenfo.schemes.q_network.schedules import cosine_lr_at, epsilon_at, temperature_at
+from sigenfo.schemes.q_network.shaping import board_potential, pbrs_reward
 
 
 def _empty_obs() -> Observation:
@@ -29,70 +20,90 @@ def _empty_obs() -> Observation:
     }
 
 
-def test_parse_params_and_schedule() -> None:
-    params = parse_params({"hidden_layers": 3, "lr": 1e-4, "use_shaping": False})
-    assert params == QNetworkParams(hidden_layers=3, lr=1e-4, use_shaping=False)
-    assert epsilon_at(params, 1, 100) == pytest.approx(1.0)
+def test_parse_params_and_schedules() -> None:
+    params = parse_params({"hidden_layers": 1, "td_lambda": 0.75, "temperature": 0.2})
+    assert params == QNetworkParams(hidden_layers=1, td_lambda=0.75, temperature=0.2)
+    assert epsilon_at(params, 1, 100) == pytest.approx(params.epsilon_start)
     assert epsilon_at(params, 90, 100) == pytest.approx(params.epsilon_end)
+    assert cosine_lr_at(params, 1, 100) == pytest.approx(params.lr)
+    assert cosine_lr_at(params, 100, 100) == pytest.approx(
+        params.lr * params.lr_min_ratio
+    )
+    assert temperature_at(params, 1, 100) == pytest.approx(0.2)
+    assert temperature_at(params, 100, 100) < 0.2
     with pytest.raises(ValueError, match="hidden_layers"):
-        parse_params({"hidden_layers": 1})
+        parse_params({"hidden_layers": 4})
     with pytest.raises(ValueError, match="Unknown q-network parameter"):
-        parse_params({"batch_size": 32})
-    with pytest.raises(ValueError, match="boolean"):
-        parse_params({"use_shaping": 1})
+        parse_params({"replay_size": 1000})
 
 
-def test_forward_bounds_flip_and_numerical_gradient() -> None:
-    weights = init_weights(hidden_layers=2, hidden_dim=8, rng=Random(11))
+def test_tactical_features_symmetry_and_detection() -> None:
     obs = _empty_obs()
-    obs["observation"][5, 0, 0] = 1
-    obs["observation"][5, 2, 1] = 1
-    flipped = flip_observation(obs)
-    assert flipped["observation"][5, 6, 0] == 1
-    assert flipped["observation"][5, 4, 1] == 1
+    obs["observation"][5, 0:3, 1] = 1
+    board = relative_board(obs)
+    block_feats = action_features(board, 3)
+    assert len(block_feats) == TACTICAL_FEATURE_DIM
+    assert block_feats[1] == 1.0  # blocked_opp_win
+    assert block_feats[3] == 0.0  # opp_has_reply_win
 
-    features = encode_observation(obs)
-    cache = forward(weights, features)
-    assert cache.q_values.shape == (COLS,)
-    assert np.all(np.abs(cache.q_values) <= 1.0)
+    miss_feats = action_features(board, 6)
+    assert miss_feats[1] == 0.0
+    assert miss_feats[3] == 1.0
 
-    action, target = 3, 0.75
-    _, d_loss = smooth_l1_loss_and_grad(float(cache.q_values[action]), target)
-    grads = backward(weights, cache, action, d_loss)
+    mirrored_obs: Observation = {
+        "observation": np.ascontiguousarray(obs["observation"][:, ::-1, :]),
+        "action_mask": obs["action_mask"].copy(),
+    }
+    assert action_features(relative_board(mirrored_obs), 3) == pytest.approx(
+        block_feats
+    )
+    assert action_features(relative_board(mirrored_obs), 0) == pytest.approx(miss_feats)
+
+
+def test_batch_numerical_gradient_linear_output() -> None:
+    model = init_model(hidden_layers=2, hidden_dim=8, rng=Random(11))
+    rng = np.random.default_rng(17)
+    batch = rng.normal(size=(4, TACTICAL_FEATURE_DIM)).astype(np.float64)
+    targets = np.asarray([[1.0], [-0.5], [0.25], [-1.0]], dtype=np.float64)
+
+    cache = forward_batch(model.layers, batch, model.output_activation)
+    _, d_loss = smooth_l1_batch(cache.outputs, targets)
+    grads = backward_batch(model.layers, cache, d_loss, model.output_activation)
     eps = 1e-6
-    for layer_idx, (layer, grad) in enumerate(zip(weights, grads, strict=True)):
+    for layer, grad in zip(model.layers, grads, strict=True):
         for coord in ((0, 0), (layer.weight.shape[0] - 1, layer.weight.shape[1] - 1)):
             orig = float(layer.weight[coord])
             layer.weight[coord] = orig + eps
-            loss_plus, _ = smooth_l1_loss_and_grad(
-                float(forward(weights, features).q_values[action]), target
+            loss_p, _ = smooth_l1_batch(
+                forward_batch(model.layers, batch, model.output_activation).outputs,
+                targets,
             )
             layer.weight[coord] = orig - eps
-            loss_minus, _ = smooth_l1_loss_and_grad(
-                float(forward(weights, features).q_values[action]), target
+            loss_m, _ = smooth_l1_batch(
+                forward_batch(model.layers, batch, model.output_activation).outputs,
+                targets,
             )
             layer.weight[coord] = orig
-            numerical = (loss_plus - loss_minus) / (2.0 * eps)
-            assert grad.weight[coord] == pytest.approx(numerical, rel=1e-4, abs=1e-6), (
-                f"gradient mismatch at layer {layer_idx} coord {coord}"
-            )
+            numerical = (loss_p - loss_m) / (2.0 * eps)
+            assert grad.weight[coord] == pytest.approx(numerical, rel=1e-4, abs=1e-6)
 
 
-def test_reward_shaping_block_miss_and_terminal() -> None:
-    prev = _empty_obs()
-    prev["observation"][5, 0:3, 1] = 1
-    curr = _empty_obs()
-    curr["observation"][5, 0:3, 1] = 1
-    curr["observation"][5, 3, 0] = 1
-    assert compute_shaped_reward(0.0, prev, 3, curr) == pytest.approx(
-        BLOCK_REWARD + CENTER_BONUS
-    )
-    assert compute_shaped_reward(0.0, prev, 5, prev) == pytest.approx(
-        MISSED_BLOCK_PENALTY
-    )
-    threat = _empty_obs()
-    threat["observation"][5, 0:3, 0] = 1
-    assert compute_shaped_reward(0.0, _empty_obs(), 2, threat) == pytest.approx(
-        SINGLE_THREAT_REWARD + 0.01
-    )
-    assert compute_shaped_reward(1.0, prev, 3, None) == 1.0
+def test_lambda_targets_and_pbrs() -> None:
+    zero = np.zeros(TACTICAL_FEATURE_DIM, dtype=np.float64)
+    trace = [
+        Transition(zero, reward=0.0, next_value=0.4, done=False),
+        Transition(zero, reward=1.0, next_value=0.0, done=True),
+    ]
+    td0 = compute_lambda_targets(trace, gamma=0.9, td_lambda=0.0)
+    mc = compute_lambda_targets(trace, gamma=0.9, td_lambda=1.0)
+    mid = compute_lambda_targets(trace, gamma=0.9, td_lambda=0.5)
+    assert td0.tolist() == pytest.approx([0.36, 1.0])
+    assert mc.tolist() == pytest.approx([0.9, 1.0])
+    assert mid.tolist() == pytest.approx([0.63, 1.0])
+
+    s0, s1 = _empty_obs(), _empty_obs()
+    s1["observation"][5, 0:3, 0] = 1
+    assert pbrs_reward(0.0, s0, s1, gamma=0.95, scale=0.0) == 0.0
+    r0 = pbrs_reward(0.0, s0, s1, gamma=0.95, scale=0.1)
+    r1 = pbrs_reward(1.0, s1, None, gamma=0.95, scale=0.1)
+    assert r0 + 0.95 * r1 == pytest.approx(0.95 - 0.1 * board_potential(s0))
