@@ -4,18 +4,34 @@ import {
   OPPONENT_ORDER,
 } from '@/agent/opponent'
 import type { OpponentKind } from '@/agent/opponent'
-import type { Stats } from '@/game/session'
+import type {
+  LoadedModelMap,
+  ModelCatalogEntry,
+  TrainedModelId,
+} from '@/model/catalog'
+import { ModelSelect } from './ModelSelect'
+
+export { OpponentNote } from './OpponentNote'
+export type { OpponentNoteProps } from './OpponentNote'
 
 export type OpponentPickerProps = {
   value: OpponentKind
   trained: boolean
+  selectedModel: TrainedModelId | null
+  availableModels: readonly ModelCatalogEntry[]
+  models: LoadedModelMap
   onChange: (kind: OpponentKind) => void
+  onModelChange: (id: TrainedModelId) => void
 }
 
 export function OpponentPicker({
   value,
   trained,
+  selectedModel,
+  availableModels,
+  models,
   onChange,
+  onModelChange,
 }: OpponentPickerProps) {
   return (
     <>
@@ -42,61 +58,14 @@ export function OpponentPicker({
           )
         })}
       </div>
+      {value === 'trained' && trained && (
+        <ModelSelect
+          value={selectedModel}
+          available={availableModels}
+          models={models}
+          onChange={onModelChange}
+        />
+      )}
     </>
-  )
-}
-
-export type OpponentNoteProps = {
-  value: OpponentKind
-  trained: boolean
-  scheme: string | null
-  episode: number | null
-  error: string
-  stats: Stats
-}
-
-export function OpponentNote({
-  value,
-  trained,
-  scheme,
-  episode,
-  error,
-  stats,
-}: OpponentNoteProps) {
-  if (error) {
-    return <p className="note warn">{error}</p>
-  }
-  if (value === 'trained' && trained) {
-    const label = scheme ? ` ${scheme}` : ''
-    const from = episode ? ` (episode ${episode})` : ''
-    return (
-      <p className="note">
-        Lawan memakai model{label} hasil training{from} dari <code>train/</code>
-        , dihitung di browser.
-      </p>
-    )
-  }
-  if (value === 'trained' && !trained) {
-    return (
-      <p className="note warn">
-        Belum ada artefak model. Jalankan training lalu salin{' '}
-        <code>model.json</code> ke <code>webstack/public/models/</code>, lalu
-        muat ulang halaman. Sementara memakai lawan heuristik.
-      </p>
-    )
-  }
-  if (value === 'heuristic') {
-    return (
-      <p className="note">
-        Lawan memakai bobot pembanding <code>evaluation/benchmark.py</code>,
-        bukan hasil training. Rekor sekarang {stats.win} menang / {stats.lose}{' '}
-        kalah / {stats.draw} seri.
-      </p>
-    )
-  }
-  return (
-    <p className="note">
-      Lawan memilih kolom legal secara acak. Berguna sebagai pembanding bawah.
-    </p>
   )
 }

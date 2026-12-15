@@ -5,6 +5,7 @@ const NAME_KEY = 'sigenfo-name'
 const STATS_KEY = 'sigenfo-stats'
 const OPPONENT_KEY = 'sigenfo-opponent'
 const FIRST_MOVE_KEY = 'sigenfo-first-move'
+const TRAINED_MODEL_KEY = 'sigenfo-trained-model'
 
 export function readName(): string {
   try {
@@ -72,6 +73,22 @@ export function readFirstMove(): string | null {
 export function writeFirstMove(mode: FirstMove): void {
   try {
     localStorage.setItem(FIRST_MOVE_KEY, mode)
+  } catch {
+    // abaikan.
+  }
+}
+
+export function readTrainedModel(): string | null {
+  try {
+    return localStorage.getItem(TRAINED_MODEL_KEY)
+  } catch {
+    return null
+  }
+}
+
+export function writeTrainedModel(id: string): void {
+  try {
+    localStorage.setItem(TRAINED_MODEL_KEY, id)
   } catch {
     // abaikan.
   }

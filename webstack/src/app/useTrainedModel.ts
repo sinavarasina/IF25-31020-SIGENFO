@@ -1,46 +1,37 @@
-import { useEffect, useState } from 'react'
-import { loadArtifact } from '@/model/artifact'
-import type { ModelArtifact } from '@/model/artifact'
+import { useEffect, useMemo, useState } from 'react'
+import { MODEL_CATALOG, loadModelCatalog } from '@/model/catalog'
+import type { LoadedModelMap, ModelCatalogEntry } from '@/model/catalog'
 
-export type TrainedModel = {
-  artifact: ModelArtifact | null
-  episode: number | null
+export type TrainedModels = {
+  models: LoadedModelMap
+  available: readonly ModelCatalogEntry[]
   error: string
   loading: boolean
 }
 
 /**
- * Artefak model diambil sekali dari `public/models/model.json` (atau fallback).
- * Bila belum ada, UI tetap jalan dengan lawan heuristik/acak.
+ * Memuat daftar artefak model terlatih (`q-network` dan `linear-q`) dari
+ * `public/models/`. Bila belum ada, UI tetap berjalan dengan heuristik/acak.
  */
-export function useTrainedModel(): TrainedModel {
-  const [state, setState] = useState<TrainedModel>({
-    artifact: null,
-    episode: null,
-    error: '',
-    loading: true,
-  })
+export function useTrainedModel(): TrainedModels {
+  const [models, setModels] = useState<LoadedModelMap>({})
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let cancelled = false
     const run = async () => {
       try {
-        const artifact = await loadArtifact()
+        const result = await loadModelCatalog()
         if (cancelled) return
-        setState({
-          artifact,
-          episode: artifact?.episode ?? null,
-          error: '',
-          loading: false,
-        })
-      } catch (error) {
+        setModels(result.models)
+        setError(result.errors.join(' '))
+        setLoading(false)
+      } catch (err) {
         if (cancelled) return
-        setState({
-          artifact: null,
-          episode: null,
-          error: (error as Error).message,
-          loading: false,
-        })
+        setModels({})
+        setError((err as Error).message)
+        setLoading(false)
       }
     }
     void run()
@@ -49,5 +40,10 @@ export function useTrainedModel(): TrainedModel {
     }
   }, [])
 
-  return state
+  const available = useMemo(
+    () => MODEL_CATALOG.filter((entry) => models[entry.id] !== undefined),
+    [models],
+  )
+
+  return { models, available, error, loading }
 }

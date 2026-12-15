@@ -7,6 +7,8 @@ import { useShare } from '@/app/useShare'
 import { useTrainedModel } from '@/app/useTrainedModel'
 import type { GameResult } from '@/game/session'
 import type { FirstMove } from '@/game/first-move'
+import { modelLabel } from '@/model/catalog'
+import type { TrainedModelId } from '@/model/catalog'
 import { BoardGrid } from '@/ui/BoardGrid'
 import { OpponentNote, OpponentPicker } from '@/ui/OpponentPicker'
 import { ResultModal } from '@/ui/ResultModal'
@@ -16,11 +18,22 @@ import { StatusBar } from '@/ui/StatusBar'
 export function App() {
   const profile = useProfile()
   const model = useTrainedModel()
+  const selectedModel: TrainedModelId | null =
+    profile.trainedModel && model.models[profile.trainedModel]
+      ? profile.trainedModel
+      : (model.available[0]?.id ?? null)
+  const activeArtifact = selectedModel
+    ? (model.models[selectedModel] ?? null)
+    : null
   const preferred: OpponentKind =
-    profile.opponent ?? (model.artifact ? 'trained' : 'heuristic')
+    profile.opponent ?? (activeArtifact ? 'trained' : 'heuristic')
   const active: OpponentKind =
-    preferred === 'trained' && !model.artifact ? 'heuristic' : preferred
-  const game = useGame(active, model.artifact, profile.firstMove)
+    preferred === 'trained' && !activeArtifact ? 'heuristic' : preferred
+  const activeLabel =
+    active === 'trained' && selectedModel
+      ? modelLabel(selectedModel)
+      : OPPONENT_LABELS[active]
+  const game = useGame(active, activeArtifact, profile.firstMove)
   const share = useShare(game.session, profile.name, profile.stats)
   const [dismissedGameId, setDismissedGameId] = useState<number | null>(null)
   const recordedGameId = useRef<number | null>(null)
@@ -41,6 +54,12 @@ export function App() {
 
   const chooseOpponent = (kind: OpponentKind) => {
     profile.setOpponent(kind)
+    startFresh(profile.firstMove)
+  }
+
+  const chooseTrainedModel = (id: TrainedModelId) => {
+    profile.setTrainedModel(id)
+    if (profile.opponent !== 'trained') profile.setOpponent('trained')
     startFresh(profile.firstMove)
   }
 
@@ -86,10 +105,10 @@ export function App() {
         </div>
         <div className="badge" title={OPPONENT_HINTS[active]}>
           <span
-            className={`dot ${model.artifact ? active : 'missing'}`}
+            className={`dot ${activeArtifact ? active : 'missing'}`}
             aria-hidden="true"
           />
-          {model.loading ? 'Memuat model' : OPPONENT_LABELS[active]}
+          {model.loading ? 'Memuat model' : activeLabel}
         </div>
       </header>
 
@@ -100,7 +119,7 @@ export function App() {
             turn={game.session.turn}
             human={game.session.human}
             thinking={game.thinking}
-            opponentLabel={OPPONENT_LABELS[active]}
+            opponentLabel={activeLabel}
           />
 
           <BoardGrid
@@ -117,8 +136,12 @@ export function App() {
             </button>
             <OpponentPicker
               value={active}
-              trained={model.artifact !== null}
+              trained={activeArtifact !== null}
+              selectedModel={selectedModel}
+              availableModels={model.available}
+              models={model.models}
               onChange={chooseOpponent}
+              onModelChange={chooseTrainedModel}
             />
           </div>
         </section>
@@ -137,9 +160,9 @@ export function App() {
       <footer className="foot">
         <OpponentNote
           value={preferred}
-          trained={model.artifact !== null}
-          scheme={model.artifact?.scheme ?? null}
-          episode={model.episode}
+          trained={activeArtifact !== null}
+          scheme={selectedModel}
+          episode={activeArtifact?.episode ?? null}
           error={model.error}
           stats={profile.stats}
         />
