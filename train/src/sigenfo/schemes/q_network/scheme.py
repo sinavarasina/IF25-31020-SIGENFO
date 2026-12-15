@@ -1,53 +1,39 @@
-"""Vanilla Q-network (shallow MLP) training scheme definition."""
+"""Shallow vanilla Q-network training scheme with episodic Q(lambda) and PBRS."""
 
 from dataclasses import asdict
 from random import Random
 
 from pettingzoo import AECEnv
 
-from ...game.board import Observation
+from ...game.board import Observation, legal_actions
 from ...game.episode import play
-from ...game.policies import Policy, PolicyFactory, heuristic_policy, random_policy
+from ...game.policies import PolicyFactory
 from ..contract import EpisodeContext, EpisodeResult, TrainingScheme
+from .curriculum import choose_opponent, maybe_record_pool_snapshot, opening_plies_for
 from .learner import (
     QNetworkState,
-    choose_q_action,
-    q_network_policy,
+    apply_episode_update,
+    record_transition,
     select_action,
-    update_online,
 )
-from .network import NetworkWeights, clone_weights, init_weights
+from .network import ModelWeights, clone_model, init_model
 from .optimizer import init_adam
 from .params import (
     DEFAULT_GRID,
     DEFAULT_PARAMS,
     QNetworkParams,
     add_cli_args,
-    epsilon_at,
     parse_params,
 )
-from .shaping import compute_shaped_reward
+from .policy import q_network_policy
+from .schedules import cosine_lr_at, epsilon_at, temperature_at
+from .shaping import pbrs_reward
 from .storage import SCHEME_NAME, load_policy, save_model
 
 
 def init_state(params: QNetworkParams, rng: Random) -> QNetworkState:
-    weights = init_weights(params.hidden_layers, params.hidden_dim, rng)
-    return QNetworkState(weights=weights, adam=init_adam(weights))
-
-
-def _opponent_policy(
-    state: QNetworkState,
-    ctx: EpisodeContext,
-    epsilon: float,
-) -> Policy:
-    mode = ctx.episode % 4
-    if mode in (0, 1):
-        return heuristic_policy(ctx.opponent_rng)
-    if mode == 2:
-        return lambda obs: choose_q_action(
-            state.weights, obs, ctx.opponent_rng, epsilon
-        )
-    return random_policy(ctx.opponent_rng)
+    model = init_model(params.hidden_layers, params.hidden_dim, rng)
+    return QNetworkState(model=model, adam=init_adam(model.layers))
 
 
 def train_episode(
@@ -57,54 +43,67 @@ def train_episode(
     ctx: EpisodeContext,
 ) -> EpisodeResult:
     epsilon = epsilon_at(params, ctx.episode, ctx.total_episodes)
+    lr = cosine_lr_at(params, ctx.episode, ctx.total_episodes)
+    temperature = temperature_at(params, ctx.episode, ctx.total_episodes)
+    opening_plies = opening_plies_for(ctx, params.opening_noise)
+    base_opponent = choose_opponent(state, ctx, epsilon, temperature)
+    ply = 0
+
     state.total_loss = 0.0
     state.updates = 0
     state.previous_obs = None
-    state.previous_action = None
+    state.previous_features = None
+    state.episode_trace.clear()
+
+    def learner_act(obs: Observation) -> int:
+        nonlocal ply
+        eff_eps = 1.0 if ply < opening_plies else epsilon
+        ply += 1
+        return select_action(state, obs, ctx.agent_rng, eff_eps, temperature)
+
+    def opponent_act(obs: Observation) -> int:
+        nonlocal ply
+        if ply < opening_plies:
+            ply += 1
+            return ctx.opponent_rng.choice(legal_actions(obs))
+        ply += 1
+        return base_opponent(obs)
 
     def on_feedback(reward: float, next_obs: Observation | None) -> None:
-        effective_reward = reward
-        if (
-            params.use_shaping
-            and state.previous_obs is not None
-            and state.previous_action is not None
-        ):
-            effective_reward = compute_shaped_reward(
-                reward, state.previous_obs, state.previous_action, next_obs
+        effective = reward
+        if params.shaping_scale > 0.0 and state.previous_obs is not None:
+            effective = pbrs_reward(
+                reward, state.previous_obs, next_obs, params.gamma, params.shaping_scale
             )
-        update_online(state, effective_reward, next_obs, params)
+        record_transition(state, effective, next_obs)
 
-    reward, moves = play(
-        env,
-        ctx.side,
-        lambda obs: select_action(state, obs, ctx.agent_rng, epsilon),
-        _opponent_policy(state, ctx, epsilon),
-        on_feedback,
-    )
-    mean_loss = state.total_loss / state.updates if state.updates else 0.0
+    reward, moves = play(env, ctx.side, learner_act, opponent_act, on_feedback)
+    loss = apply_episode_update(state, params, lr)
+    maybe_record_pool_snapshot(state, ctx.episode, ctx.total_episodes)
     return EpisodeResult(
         reward=reward,
         moves=moves,
         metrics={
             "epsilon": epsilon,
+            "lr": lr,
             "updates": state.updates,
-            "mean_loss": mean_loss,
+            "mean_loss": loss,
         },
     )
 
 
-def snapshot(state: QNetworkState) -> NetworkWeights:
-    return clone_weights(state.weights)
+def snapshot(state: QNetworkState) -> ModelWeights:
+    return clone_model(state.model)
 
 
-def make_policy(weights: NetworkWeights) -> PolicyFactory:
-    return lambda rng: q_network_policy(weights, rng)
+def make_policy(model: ModelWeights) -> PolicyFactory:
+    return lambda rng: q_network_policy(model, rng)
 
 
-Q_NETWORK_SCHEME: TrainingScheme[QNetworkState, NetworkWeights, QNetworkParams] = (
+Q_NETWORK_SCHEME: TrainingScheme[QNetworkState, ModelWeights, QNetworkParams] = (
     TrainingScheme(
         name=SCHEME_NAME,
-        description="Vanilla Q-Network (Shallow MLP) with Online TD(0)",
+        description="Shallow Vanilla Q-Network with Episodic Q(lambda)",
         default_params=DEFAULT_PARAMS,
         default_grid=DEFAULT_GRID,
         add_cli_args=add_cli_args,

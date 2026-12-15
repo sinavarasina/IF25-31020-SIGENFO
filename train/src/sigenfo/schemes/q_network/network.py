@@ -1,19 +1,24 @@
-"""Pure NumPy shallow MLP primitives for Connect Four Q-value estimation."""
+"""Vectorized pure NumPy shallow MLP primitives for vanilla Q-network."""
 
 from dataclasses import dataclass
 from math import sqrt
 from random import Random
 
 import numpy as np
-from numpy import dtype, float64, ndarray
 
-from ...game.board import COLS, ROWS, Observation
+from ...game.board import ROWS, Observation, legal_actions
+from .features import (
+    FEATURE_MODE_RAW,
+    FEATURE_MODE_TACTICAL,
+    TACTICAL_FEATURE_DIM,
+    FloatArray,
+    legal_action_matrix,
+)
 
-type FloatArray = ndarray[tuple[int, ...], dtype[float64]]
-
-INPUT_SHAPE = (2, ROWS, COLS)
-INPUT_DIM = 2 * ROWS * COLS
-OUTPUT_DIM = COLS
+RAW_INPUT_SHAPE = (2, ROWS, 7)
+RAW_INPUT_DIM = 2 * ROWS * 7
+OUTPUT_LINEAR = "linear"
+OUTPUT_TANH = "tanh"
 
 
 @dataclass
@@ -26,90 +31,106 @@ type NetworkWeights = tuple[LayerWeights, ...]
 
 
 @dataclass(frozen=True)
-class ForwardCache:
+class ModelWeights:
+    layers: NetworkWeights
+    feature_mode: str = FEATURE_MODE_TACTICAL
+    output_activation: str = OUTPUT_LINEAR
+
+
+@dataclass(frozen=True)
+class BatchCache:
     inputs: tuple[FloatArray, ...]
     pre_activations: tuple[FloatArray, ...]
-    q_values: FloatArray
+    outputs: FloatArray
 
 
-def encode_observation(observation: Observation) -> FloatArray:
+def encode_raw_observation(observation: Observation) -> FloatArray:
     planes = np.transpose(observation["observation"], (2, 0, 1))
-    return np.ascontiguousarray(planes, dtype=np.float64).reshape(INPUT_DIM)
+    return np.ascontiguousarray(planes, dtype=np.float64).reshape(1, RAW_INPUT_DIM)
 
 
-def flip_observation(observation: Observation) -> Observation:
-    return {
-        "observation": np.ascontiguousarray(observation["observation"][:, ::-1, :]),
-        "action_mask": np.ascontiguousarray(observation["action_mask"][::-1]),
-    }
-
-
-def init_weights(hidden_layers: int, hidden_dim: int, rng: Random) -> NetworkWeights:
+def init_model(hidden_layers: int, hidden_dim: int, rng: Random) -> ModelWeights:
     generator = np.random.default_rng(rng.getrandbits(64))
-    dims = (INPUT_DIM, *((hidden_dim,) * hidden_layers), OUTPUT_DIM)
-    layers: list[LayerWeights] = []
-    for in_dim, out_dim in zip(dims[:-1], dims[1:], strict=True):
-        bound = 1.0 / sqrt(in_dim)
-        weight = generator.uniform(-bound, bound, size=(out_dim, in_dim)).astype(
-            np.float64
+    dims = (TACTICAL_FEATURE_DIM, *((hidden_dim,) * hidden_layers), 1)
+    last_idx = len(dims) - 2
+    layers = tuple(
+        LayerWeights(
+            weight=generator.uniform(
+                -(0.1 if index == last_idx else sqrt(6.0)) / sqrt(in_dim),
+                (0.1 if index == last_idx else sqrt(6.0)) / sqrt(in_dim),
+                size=(out_dim, in_dim),
+            ).astype(np.float64),
+            bias=np.zeros((out_dim,), dtype=np.float64),
         )
-        bias = generator.uniform(-bound, bound, size=(out_dim,)).astype(np.float64)
-        layers.append(LayerWeights(weight=weight, bias=bias))
-    return tuple(layers)
-
-
-def clone_weights(weights: NetworkWeights) -> NetworkWeights:
-    return tuple(
-        LayerWeights(weight=layer.weight.copy(), bias=layer.bias.copy())
-        for layer in weights
+        for index, (in_dim, out_dim) in enumerate(zip(dims[:-1], dims[1:], strict=True))
     )
+    return ModelWeights(layers=layers)
 
 
-def weights_are_finite(weights: NetworkWeights) -> bool:
+def clone_model(model: ModelWeights) -> ModelWeights:
+    cloned = tuple(
+        LayerWeights(weight=layer.weight.copy(), bias=layer.bias.copy())
+        for layer in model.layers
+    )
+    return ModelWeights(cloned, model.feature_mode, model.output_activation)
+
+
+def weights_are_finite(layers: NetworkWeights) -> bool:
     return all(
         bool(np.all(np.isfinite(layer.weight)) and np.all(np.isfinite(layer.bias)))
-        for layer in weights
+        for layer in layers
     )
 
 
-def forward(weights: NetworkWeights, features: FloatArray) -> ForwardCache:
+def forward_batch(
+    layers: NetworkWeights,
+    features: FloatArray,
+    output_activation: str = OUTPUT_LINEAR,
+) -> BatchCache:
     activation = features
     inputs: list[FloatArray] = []
     pre_activations: list[FloatArray] = []
-    last_index = len(weights) - 1
-    for index, layer in enumerate(weights):
+    last_index = len(layers) - 1
+    for index, layer in enumerate(layers):
         inputs.append(activation)
-        z = layer.weight @ activation + layer.bias
+        z = activation @ layer.weight.T + layer.bias
         pre_activations.append(z)
-        activation = np.tanh(z) if index == last_index else np.maximum(0.0, z)
-    return ForwardCache(
-        inputs=tuple(inputs),
-        pre_activations=tuple(pre_activations),
-        q_values=activation,
-    )
+        if index == last_index:
+            activation = np.tanh(z) if output_activation == OUTPUT_TANH else z
+        else:
+            activation = np.maximum(0.0, z)
+    return BatchCache(tuple(inputs), tuple(pre_activations), activation)
 
 
-def forward_q_values(weights: NetworkWeights, observation: Observation) -> FloatArray:
-    return forward(weights, encode_observation(observation)).q_values
-
-
-def backward(
-    weights: NetworkWeights,
-    cache: ForwardCache,
-    action: int,
-    d_loss_dq: float,
+def backward_batch(
+    layers: NetworkWeights,
+    cache: BatchCache,
+    d_loss_dout: FloatArray,
+    output_activation: str = OUTPUT_LINEAR,
 ) -> NetworkWeights:
-    dz = np.zeros(OUTPUT_DIM, dtype=np.float64)
-    q_action = float(cache.q_values[action])
-    dz[action] = d_loss_dq * (1.0 - q_action * q_action)
+    dz = d_loss_dout
+    if output_activation == OUTPUT_TANH:
+        dz = dz * (1.0 - cache.outputs * cache.outputs)
     grads: list[LayerWeights] = []
-    for index in range(len(weights) - 1, -1, -1):
-        layer = weights[index]
-        d_weight = np.outer(dz, cache.inputs[index])
-        d_bias = dz.copy()
-        grads.append(LayerWeights(weight=d_weight, bias=d_bias))
+    for index in range(len(layers) - 1, -1, -1):
+        layer = layers[index]
+        grads.append(LayerWeights(dz.T @ cache.inputs[index], np.sum(dz, axis=0)))
         if index > 0:
-            da_prev = layer.weight.T @ dz
+            da_prev = dz @ layer.weight
             dz = np.where(cache.pre_activations[index - 1] > 0.0, da_prev, 0.0)
     grads.reverse()
     return tuple(grads)
+
+
+def score_legal_actions(
+    model: ModelWeights, observation: Observation
+) -> tuple[tuple[int, ...], FloatArray]:
+    if model.feature_mode == FEATURE_MODE_RAW:
+        actions = legal_actions(observation)
+        q_all = forward_batch(
+            model.layers, encode_raw_observation(observation), model.output_activation
+        ).outputs[0]
+        return actions, np.asarray([float(q_all[c]) for c in actions], dtype=np.float64)
+    actions, matrix = legal_action_matrix(observation)
+    scores = forward_batch(model.layers, matrix, model.output_activation).outputs
+    return actions, scores.reshape(-1)
