@@ -1,8 +1,10 @@
+import type { FirstMove } from '@/game/first-move'
 import type { Stats } from '@/game/session'
 
 const NAME_KEY = 'sigenfo-name'
 const STATS_KEY = 'sigenfo-stats'
 const OPPONENT_KEY = 'sigenfo-opponent'
+const FIRST_MOVE_KEY = 'sigenfo-first-move'
 
 export function readName(): string {
   try {
@@ -54,6 +56,22 @@ export function readOpponent(): string | null {
 export function writeOpponent(kind: string): void {
   try {
     localStorage.setItem(OPPONENT_KEY, kind)
+  } catch {
+    // abaikan.
+  }
+}
+
+export function readFirstMove(): string | null {
+  try {
+    return localStorage.getItem(FIRST_MOVE_KEY)
+  } catch {
+    return null
+  }
+}
+
+export function writeFirstMove(mode: FirstMove): void {
+  try {
+    localStorage.setItem(FIRST_MOVE_KEY, mode)
   } catch {
     // abaikan.
   }

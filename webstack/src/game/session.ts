@@ -1,4 +1,4 @@
-import { applyMove, findWin, isFull } from './board'
+import { applyMove, findWin, isFull, otherSide } from './board'
 import type { Board, Coord, Player } from './board'
 
 export type GameResult = 'win' | 'lose' | 'draw'
@@ -19,6 +19,8 @@ export type MoveRecord = {
 
 export type Session = {
   board: Board
+  /** Sisi yang dipegang manusia; menentukan giliran pertama dan arti menang. */
+  human: Player
   turn: Player
   status: Status
   winCells: Coord[]
@@ -27,13 +29,13 @@ export type Session = {
   nextId: number
 }
 
-const HUMAN: Player = 1
-const AGENT: Player = 2
-
-export function newSession(board: Board): Session {
+export function newSession(board: Board, human: Player = 1): Session {
   return {
     board,
-    turn: HUMAN,
+    human,
+    // Papan selalu dibuka oleh player 1 (merah); sisi manusia yang menentukan
+    // apakah dia pelangkah pertama atau kedua.
+    turn: 1,
     status: 'playing',
     winCells: [],
     lastMove: null,
@@ -57,7 +59,7 @@ export function playMove(
   const base: Session = {
     ...session,
     board,
-    turn: player === HUMAN ? AGENT : HUMAN,
+    turn: otherSide(player),
     lastMove: [played.row, column],
     moves,
     nextId: session.nextId + 1,
@@ -67,7 +69,7 @@ export function playMove(
   if (win) {
     return {
       ...base,
-      status: win.player === HUMAN ? 'win' : 'lose',
+      status: win.player === session.human ? 'win' : 'lose',
       winCells: win.cells,
     }
   }

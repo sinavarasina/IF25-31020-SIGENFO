@@ -38,8 +38,8 @@
 .spinner {
   width: 13px;
   height: 13px;
-  border: 2px solid rgba(255, 255, 255, 0.25);
-  border-top-color: #fff;
+  border: 2px solid var(--spinner-track);
+  border-top-color: var(--spinner-head);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
 }
@@ -76,6 +76,6 @@
 
 .seg button.active {
   font-weight: 600;
-  color: #dbeafe;
-  background: rgba(59, 130, 246, 0.24);
+  color: var(--seg-active-text);
+  background: var(--seg-active-bg);
 }
