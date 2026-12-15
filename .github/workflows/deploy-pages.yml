@@ -7,6 +7,7 @@ on:
       - 'webstack/**'
       - '.github/workflows/deploy-pages.yml'
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -26,6 +27,28 @@ jobs:
         env:
           GIT_DEFAULT_HASH: sha256
 
+      - name: Checkout promoted model artifacts (optional)
+        uses: actions/checkout@v6
+        continue-on-error: true
+        env:
+          GIT_DEFAULT_HASH: sha256
+        with:
+          ref: model-artifacts
+          path: _artifacts
+
+      - name: Overlay promoted models and leaderboard snapshot
+        run: |
+          if [ -d "_artifacts" ]; then
+            for f in q-network.json linear-q.json; do
+              if [ -f "_artifacts/$f" ]; then
+                cp "_artifacts/$f" "webstack/public/models/$f"
+              fi
+            done
+            if [ -f "_artifacts/leaderboard.json" ]; then
+              cp "_artifacts/leaderboard.json" "webstack/public/leaderboard.json"
+            fi
+          fi
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -37,11 +60,15 @@ jobs:
         working-directory: webstack
         run: npm ci
 
-      - name: Build frontend
+      - name: Verify and build frontend
         working-directory: webstack
         env:
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
-        run: npm run build
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+        run: |
+          npm run lint
+          npm run typecheck
+          npm run build
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

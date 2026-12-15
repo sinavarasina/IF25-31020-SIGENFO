@@ -1,0 +1,128 @@
+name: Nightly Continual Learning
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run gate and summary without promoting artifacts'
+        type: boolean
+        default: false
+      min_traps:
+        description: 'Minimum new human traps required to fine-tune'
+        type: number
+        default: 5
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: nightly-retrain
+  cancel-in-progress: false
+
+jobs:
+  retrain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      should_deploy: ${{ steps.commit.outputs.should_deploy }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        env:
+          GIT_DEFAULT_HASH: sha256
+
+      - name: Checkout model-artifacts branch (if present)
+        id: artifacts
+        uses: actions/checkout@v6
+        continue-on-error: true
+        env:
+          GIT_DEFAULT_HASH: sha256
+        with:
+          ref: model-artifacts
+          path: _artifacts
+          fetch-depth: 0
+
+      - name: Initialize orphan model-artifacts workspace if missing
+        if: steps.artifacts.outcome != 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p _artifacts
+          git -C _artifacts init --object-format=sha256 -b model-artifacts
+          git -C _artifacts remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: train/uv.lock
+
+      - name: Install training dependencies
+        working-directory: train
+        run: uv sync --locked
+
+      - name: Run continual learning and 5-tier quality gate
+        id: cycle
+        working-directory: train
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+          MIN_TRAPS: ${{ inputs.min_traps || 5 }}
+        run: |
+          TAG="model-$(date -u +%Y%m%d)-${GITHUB_RUN_NUMBER}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          EXTRA_ARGS=""
+          if [ "$DRY_RUN" = "true" ]; then
+            EXTRA_ARGS="--dry-run"
+          fi
+          uv run sigenfo continual run \
+            --artifacts-dir ../_artifacts \
+            --fallback-models-dir ../webstack/public/models \
+            --tag "$TAG" \
+            --min-traps "$MIN_TRAPS" \
+            --summary-out "$GITHUB_STEP_SUMMARY" \
+            --decision-out /tmp/continual-decision.json \
+            $EXTRA_ARGS
+
+      - name: Commit and tag promoted artifacts on model-artifacts
+        id: commit
+        env:
+          DRY_RUN: ${{ inputs.dry_run || false }}
+          TAG: ${{ steps.cycle.outputs.tag }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "should_deploy=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          PROMOTED=$(python3 -c 'import json; print("true" if json.load(open("/tmp/continual-decision.json")).get("promoted") else "false")')
+          cd _artifacts
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "should_deploy=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$PROMOTED" = "true" ]; then
+            git commit -m "chore(models): promote verified continual update (${TAG})"
+            git tag -a "$TAG" -m "Promoted model artifacts ${TAG}"
+            git push origin model-artifacts --follow-tags
+            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "chore(models): refresh trap bank and leaderboard snapshot (${TAG})"
+            git push origin model-artifacts
+            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    needs: retrain
+    if: needs.retrain.outputs.should_deploy == 'true'
+    uses: ./.github/workflows/deploy-pages.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

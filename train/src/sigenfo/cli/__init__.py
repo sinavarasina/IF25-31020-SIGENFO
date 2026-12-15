@@ -3,6 +3,7 @@
 from collections.abc import Sequence
 
 from ..common.io import fingerprint
+from ..continual.cli import run_continual_command
 from ..game.environment import load_environment
 from .commands import (
     run_evaluate_command,
@@ -26,6 +27,8 @@ def main(argv: Sequence[str] | None = None) -> None:
                 output = run_tune_command(env, args, env_hash)
             elif args.command == "evaluate":
                 output = run_evaluate_command(env, args, env_hash)
+            elif args.command == "continual":
+                output = run_continual_command(env, args, env_hash)
             else:
                 run_play_command(env, args, env_hash)
                 return
