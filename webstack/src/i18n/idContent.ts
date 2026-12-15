@@ -71,21 +71,9 @@ export const ID_CONTENT: ContentMessages = {
       `Baris ${row} kolom ${col}, kepingan ${color}`,
   },
   notes: {
-    loadError:
-      'Gagal memuat artefak model dari public/models/. Sementara memakai lawan heuristik.',
-    trainedLead: (model, episode) =>
-      `Lawan memakai model${model} hasil training${episode} dari `,
-    trainedTail: ', dihitung di browser.',
-    missingLead: 'Belum ada artefak model. Jalankan training lalu salin ',
-    missingOr: ' atau ',
-    missingTo: ' ke ',
-    missingTail:
-      ', lalu muat ulang halaman. Sementara memakai lawan heuristik.',
-    heuristicLead: 'Lawan memakai bobot pembanding ',
-    heuristicTail: (stats) =>
-      `, bukan hasil training. Rekor sekarang ${stats.win} menang / ${stats.lose} kalah / ${stats.draw} seri.`,
-    random:
-      'Lawan memilih kolom legal secara acak. Berguna sebagai pembanding bawah.',
+    unavailable: 'Model terlatih belum tersedia. Menggunakan lawan heuristik.',
+    heuristic: 'Menggunakan strategi heuristik bawaan.',
+    random: 'Memilih kolom legal secara acak.',
   },
   share: {
     captions: {

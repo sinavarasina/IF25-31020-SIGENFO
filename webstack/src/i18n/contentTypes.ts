@@ -46,15 +46,8 @@ export type ContentMessages = {
     cellOccupied: (row: number, col: string, color: string) => string
   }
   notes: {
-    loadError: string
-    trainedLead: (model: string, episode: string) => string
-    trainedTail: string
-    missingLead: string
-    missingOr: string
-    missingTo: string
-    missingTail: string
-    heuristicLead: string
-    heuristicTail: (stats: Stats) => string
+    unavailable: string
+    heuristic: string
     random: string
   }
   share: {
