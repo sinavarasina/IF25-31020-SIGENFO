@@ -28,6 +28,7 @@ Jika memakai Supabase, gunakan **Session Pooler** (`port 5432`, host `*.pooler.s
 ## 2. Setup Vercel
 
 1. Import repo di Vercel -> pilih **`Import single project`** pada direktori **`webstack`** (`Root Directory: webstack`, Preset `Vite`, Output `dist`).
+   - [`webstack/vercel.json`](../webstack/vercel.json) menonaktifkan deployment Vercel untuk branch `model-artifacts` (branch orphan artefak model tanpa proyek web), sehingga push nightly tidak menghasilkan deployment gagal.
 2. Isi **Environment Variables** (lihat [`../webstack/.env.example`](../webstack/.env.example)):
    - `DATABASE_URL`: URL PostgreSQL Session Pooler (`?sslmode=require`)
    - `SERVER_SALT`: 64 karakter hex acak (`openssl rand -hex 32`)
