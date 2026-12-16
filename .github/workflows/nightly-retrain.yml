@@ -2,7 +2,7 @@ name: Nightly Continual Learning
 
 on:
   schedule:
-    - cron: '0 0 * * *'
+    - cron: '17 19 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -47,6 +47,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          rm -rf _artifacts
           mkdir -p _artifacts
           git -C _artifacts init --object-format=sha256 -b model-artifacts
           git -C _artifacts remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
