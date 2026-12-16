@@ -82,6 +82,7 @@ export type CoreMessages = {
     qnetCol: string
     pts: string
     empty: string
+    nameTaken: string
     rankedHint: string
     offlineHint: string
   }

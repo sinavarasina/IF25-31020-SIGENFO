@@ -56,6 +56,7 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
           TAG="rollback-$(date -u +%Y%m%d)-${GITHUB_RUN_NUMBER}"
+          RESTORED=0
           RESOLVED=$(git -C _artifacts rev-parse --verify "${TARGET_REF}^{commit}")
           echo "Target ${TARGET_REF} resolves to ${RESOLVED}" >> "$GITHUB_STEP_SUMMARY"
           if [ "$DRY_RUN" = "true" ]; then
@@ -64,8 +65,13 @@ jobs:
           for f in q-network.json linear-q.json; do
             if git -C _artifacts cat-file -e "${RESOLVED}:${f}" 2>/dev/null; then
               git -C _artifacts checkout "$RESOLVED" -- "$f"
+              RESTORED=$((RESTORED+1))
             fi
           done
+          if [ "${RESTORED}" -eq 0 ]; then
+            echo "::error::No model files (q-network.json / linear-q.json) found at ${TARGET_REF} (${RESOLVED}). Aborting the rollback so the audit trail does not record a fake rollback."
+            exit 1
+          fi
           (cd train && uv run sigenfo continual record-rollback \
             --artifacts-dir ../_artifacts \
             --target-ref "${TARGET_REF} (${RESOLVED})" \
@@ -74,11 +80,17 @@ jobs:
             (cd train && uv run sigenfo continual sync-models \
               --models-dir ../_artifacts \
               --leaderboard-out ../_artifacts/leaderboard.json)
+          else
+            echo "::warning::DATABASE_URL is not set - active_models in PostgreSQL is not synced and will drift from the rolled-back artifacts."
           fi
           cd _artifacts
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -m "revert(models): rollback production models to ${TARGET_REF} (${TAG})"
-          git tag -a "$TAG" -m "Rollback to ${TARGET_REF}"
+          if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null 2>&1; then
+            echo "Tag ${TAG} already exists (re-run) - skipping tag creation."
+          else
+            git tag -a "${TAG}" -m "Rollback to ${TARGET_REF}"
+          fi
           git push origin model-artifacts --follow-tags

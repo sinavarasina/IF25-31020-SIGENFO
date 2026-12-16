@@ -103,6 +103,7 @@ export const EN_CORE: CoreMessages = {
     qnetCol: 'Q-Net',
     pts: 'pts',
     empty: 'No ranked scores yet.',
+    nameTaken: 'That name is already taken — your previous name was kept.',
     rankedHint: 'Beat Q-Network (+3) or Q-Learning (+1) for ranked points.',
     offlineHint:
       'Showing cached snapshot. Connect online to submit ranked scores.',

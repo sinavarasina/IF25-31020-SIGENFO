@@ -11,12 +11,13 @@ export type LeaderboardRow = {
   wins_linear: number
   games_ranked: number
   best_win_moves: number | null
+  player_id: string
 }
 
 export async function fetchTop10(): Promise<LeaderboardRow[]> {
   const { rows } = await getPool().query<LeaderboardRow>(
     `select rank, display_name, score, wins_qnet, draws_qnet,
-            wins_linear, games_ranked, best_win_moves
+            wins_linear, games_ranked, best_win_moves, player_id
      from public_leaderboard_top10
      order by rank asc`,
   )
@@ -29,7 +30,7 @@ export async function issueSessionNonce(
 ): Promise<{
   nonce: string
   expiresAt: string
-  player: { displayName: string; score: number } | null
+  player: { playerId: string; displayName: string; score: number } | null
 }> {
   const pool = getPool()
   const nonceRes = await pool.query<{ nonce: string; expires_at: string }>(
@@ -38,8 +39,13 @@ export async function issueSessionNonce(
      returning nonce::text as nonce, expires_at::text as expires_at`,
     [playerId, modelId],
   )
-  const playerRes = await pool.query<{ display_name: string; score: number }>(
-    `select coalesce(display_name, 'Anonymous#' || anon_number::text) as display_name,
+  const playerRes = await pool.query<{
+    player_id: string
+    display_name: string
+    score: number
+  }>(
+    `select player_id,
+            coalesce(display_name, 'Anonymous#' || anon_number::text) as display_name,
             score
      from players
      where player_id = $1
@@ -51,7 +57,11 @@ export async function issueSessionNonce(
     nonce: nonceRes.rows[0].nonce,
     expiresAt: nonceRes.rows[0].expires_at,
     player: existing
-      ? { displayName: existing.display_name, score: existing.score }
+      ? {
+          playerId: existing.player_id,
+          displayName: existing.display_name,
+          score: existing.score,
+        }
       : null,
   }
 }

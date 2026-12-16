@@ -8,6 +8,14 @@ Aplikasi web dan API serverless di `webstack/` di-host di Vercel, dengan Postgre
    ```bash
    psql "$DATABASE_URL" -f db/migrations/0001_init.sql
    ```
+   Untuk database yang sudah berjalan, migrasi lanjutan **wajib diterapkan
+   sebelum deploy API** ke Vercel — `/api/leaderboard` men-select kolom
+   `player_id` dari view, jadi jika API baru aktif sebelum view diperbarui,
+   endpoint akan error `column "player_id" does not exist` dan UI diam-diam
+   jatuh ke snapshot statis usang:
+   ```bash
+   psql "$DATABASE_URL" -f db/migrations/0002_unique_display_name.sql
+   ```
 2. Sinkronkan model awal ke tabel `active_models`:
    ```bash
    cd train

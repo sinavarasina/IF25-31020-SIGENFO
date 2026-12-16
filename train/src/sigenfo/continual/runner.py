@@ -115,7 +115,7 @@ def run_continual_cycle(
         if store is not None:
             for model_id in sorted(VALID_MODELS):
                 _ensure_prod_model(artifacts_dir, fallback_models_dir, model_id)
-            finalize_db_cycle(store, raw_rows, artifacts_dir)
+            finalize_db_cycle(store, artifacts_dir)
 
     summary = format_step_summary(tag, dry_run, len(verified), new_traps, results)
     if summary_out is not None:
@@ -126,4 +126,11 @@ def run_continual_cycle(
         "ingested": len(verified),
         "new_traps": new_traps,
         "results": results,
+        # Consumed by a separate CI step that marks matches as consumed only
+        # AFTER the artifacts are pushed, so a failed push cannot lose them.
+        "consumed_match_ids": [
+            str(r.get("match_id", ""))
+            for r in raw_rows
+            if r.get("match_id") and not dry_run
+        ],
     }

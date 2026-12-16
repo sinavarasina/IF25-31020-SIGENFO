@@ -7,8 +7,13 @@ from typing import Any
 
 from pettingzoo import AECEnv
 
-from ..common.io import write_json
-from .audit_ops import record_rollback_audit, sync_models_to_db
+from ..common.io import read_json, write_json
+from .audit_ops import (
+    mark_matches_consumed,
+    postgres_from_env,
+    record_rollback_audit,
+    sync_models_to_db,
+)
 from .finetune import FineTuneConfig
 from .runner import run_continual_cycle
 
@@ -41,6 +46,13 @@ def add_continual_subcommands(
     sync_p.add_argument("--models-dir", type=Path, required=True)
     sync_p.add_argument("--leaderboard-out", type=Path, default=None)
 
+    fin_p = sub.add_parser(
+        "finalize-db",
+        parents=[env_parent],
+        help="Mark verified matches consumed after artifacts push",
+    )
+    fin_p.add_argument("--decision", type=Path, required=True)
+
     rb_p = sub.add_parser(
         "record-rollback", parents=[env_parent], help="Record rollback in manifest"
     )
@@ -55,6 +67,15 @@ def run_continual_command(env: AECEnv, args: Namespace, env_hash: str) -> Path:
         count = sync_models_to_db(args.models_dir, args.leaderboard_out)
         print(f"Synced {count} model(s) to active_models")
         return args.leaderboard_out or args.models_dir
+    if action == "finalize-db":
+        store = postgres_from_env()
+        if store is None:
+            raise ValueError("DATABASE_URL environment variable is required")
+        report = read_json(args.decision)
+        ids = [str(m) for m in report.get("consumed_match_ids", []) if m]
+        mark_matches_consumed(store, ids)
+        print(f"Marked {len(ids)} match(es) consumed")
+        return args.decision
     if action == "record-rollback":
         record_rollback_audit(args.artifacts_dir, args.target_ref, args.tag)
         return args.artifacts_dir / "manifest.json"
