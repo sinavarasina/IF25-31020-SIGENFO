@@ -1,0 +1,39 @@
+{
+  "updated_at": "2026-12-16T06:56:11.474351+00:00",
+  "tag": "model-20261216-5",
+  "parent_tag": null,
+  "ingested_matches": 310,
+  "new_traps": 81,
+  "models": {
+    "linear-q": {
+      "episode": 10240,
+      "sha256": "69395fd32d9632368c70e74caa0bef2b13359863ff707d6116e88e1b3844227a",
+      "tag": "model-20261216-5",
+      "metrics": {
+        "tactical_passed": 8,
+        "tactical_total": 8,
+        "benchmark_score": 334,
+        "benchmark_max": 400,
+        "holdout_score": 0.2857142857142857,
+        "alpha_beta_score": 0.5416666666666666,
+        "hof_score": 1.0
+      },
+      "h2h_vs_prod": 0.5
+    },
+    "q-network": {
+      "episode": 8240,
+      "sha256": "9538bc3ec217e5de6b959748f1e280da99ab4fd35054a340b185da555b8f13b4",
+      "tag": "model-20261216-5",
+      "metrics": {
+        "tactical_passed": 8,
+        "tactical_total": 8,
+        "benchmark_score": 400,
+        "benchmark_max": 400,
+        "holdout_score": 0.3392857142857143,
+        "alpha_beta_score": 0.5166666666666667,
+        "hof_score": 1.0
+      },
+      "h2h_vs_prod": 1.0
+    }
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "updated_at": "2026-12-16T06:56:14.887249+00:00",
+  "entries": [
+    {
+      "rank": 1,
+      "display_name": "Gentoo is Trash",
+      "score": 52,
+      "wins_qnet": 16,
+      "draws_qnet": 0,
+      "wins_linear": 4,
+      "games_ranked": 26,
+      "best_win_moves": 16
+    },
+    {
+      "rank": 2,
+      "display_name": "MemetCihampelas",
+      "score": 40,
+      "wins_qnet": 8,
+      "draws_qnet": 0,
+      "wins_linear": 16,
+      "games_ranked": 28,
+      "best_win_moves": 22
+    },
+    {
+      "rank": 3,
+      "display_name": "Gemini Neon",
+      "score": 26,
+      "wins_qnet": 1,
+      "draws_qnet": 0,
+      "wins_linear": 23,
+      "games_ranked": 37,
+      "best_win_moves": 39
+    },
+    {
+      "rank": 4,
+      "display_name": "Anonymous#15",
+      "score": 22,
+      "wins_qnet": 7,
+      "draws_qnet": 1,
+      "wins_linear": 0,
+      "games_ranked": 93,
+      "best_win_moves": 16
+    },
+    {
+      "rank": 5,
+      "display_name": "Dela",
+      "score": 7,
+      "wins_qnet": 2,
+      "draws_qnet": 1,
+      "wins_linear": 0,
+      "games_ranked": 15,
+      "best_win_moves": 33
+    },
+    {
+      "rank": 6,
+      "display_name": "Anonymous#327",
+      "score": 6,
+      "wins_qnet": 2,
+      "draws_qnet": 0,
+      "wins_linear": 0,
+      "games_ranked": 15,
+      "best_win_moves": 34
+    },
+    {
+      "rank": 7,
+      "display_name": "Anonymous#8",
+      "score": 3,
+      "wins_qnet": 1,
+      "draws_qnet": 0,
+      "wins_linear": 0,
+      "games_ranked": 1,
+      "best_win_moves": 35
+    },
+    {
+      "rank": 8,
+      "display_name": "Supreme Being Ardi",
+      "score": 3,
+      "wins_qnet": 1,
+      "draws_qnet": 0,
+      "wins_linear": 0,
+      "games_ranked": 12,
+      "best_win_moves": 39
+    },
+    {
+      "rank": 9,
+      "display_name": "Anonymous#318",
+      "score": 3,
+      "wins_qnet": 1,
+      "draws_qnet": 0,
+      "wins_linear": 0,
+      "games_ranked": 1,
+      "best_win_moves": 39
+    },
+    {
+      "rank": 10,
+      "display_name": "AndikaWindows",
+      "score": 1,
+      "wins_qnet": 0,
+      "draws_qnet": 1,
+      "wins_linear": 0,
+      "games_ranked": 31,
+      "best_win_moves": null
+    }
+  ]
+}
