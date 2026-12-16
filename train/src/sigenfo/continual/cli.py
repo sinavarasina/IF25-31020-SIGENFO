@@ -34,7 +34,7 @@ def add_continual_subcommands(
     run_p.add_argument("--episodes", type=int, default=240)
     run_p.add_argument("--bench-games", type=int, default=50)
     run_p.add_argument("--h2h-games", type=int, default=40)
-    run_p.add_argument("--ab-games", type=int, default=10)
+    run_p.add_argument("--ab-games", type=int, default=30)
     run_p.add_argument("--dry-run", action="store_true")
     run_p.add_argument("--local-matches", type=Path, default=None)
     run_p.add_argument("--summary-out", type=Path, default=None)

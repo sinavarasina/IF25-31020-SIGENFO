@@ -80,6 +80,7 @@ export type CoreMessages = {
     playerCol: string
     scoreCol: string
     qnetCol: string
+    qlearnCol: string
     pts: string
     empty: string
     nameTaken: string
