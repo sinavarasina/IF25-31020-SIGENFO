@@ -55,7 +55,7 @@
 }
 
 .lb-table .player {
-  max-width: 170px;
+  max-width: 150px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -72,7 +72,8 @@
 }
 
 .lb-table th:nth-child(3),
-.lb-table th:nth-child(4) {
+.lb-table th:nth-child(4),
+.lb-table th:nth-child(5) {
   text-align: right;
 }
 

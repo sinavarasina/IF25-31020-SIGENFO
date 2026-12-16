@@ -101,6 +101,7 @@ export const EN_CORE: CoreMessages = {
     playerCol: 'Player',
     scoreCol: 'Pts',
     qnetCol: 'Q-Net',
+    qlearnCol: 'Q-Learn',
     pts: 'pts',
     empty: 'No ranked scores yet.',
     nameTaken: 'That name is already taken — your previous name was kept.',

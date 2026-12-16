@@ -65,7 +65,7 @@ def run_continual_cycle(
     cfg: FineTuneConfig | None = None,
     bench_games: int = 50,
     h2h_games: int = 40,
-    ab_games: int = 10,
+    ab_games: int = 30,
 ) -> dict[str, Any]:
     run_cfg = cfg or FineTuneConfig()
     artifacts_dir.mkdir(parents=True, exist_ok=True)

@@ -35,6 +35,7 @@ export function LeaderboardTable({
               <th scope="col">{t.leaderboard.playerCol}</th>
               <th scope="col">{t.leaderboard.scoreCol}</th>
               <th scope="col">{t.leaderboard.qnetCol}</th>
+              <th scope="col">{t.leaderboard.qlearnCol}</th>
             </tr>
           </thead>
           <tbody>
@@ -52,6 +53,7 @@ export function LeaderboardTable({
                   <td className="player">{row.display_name}</td>
                   <td className="num score">{row.score}</td>
                   <td className="num">{row.wins_qnet}</td>
+                  <td className="num">{row.wins_linear}</td>
                 </tr>
               )
             })}

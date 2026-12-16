@@ -101,6 +101,7 @@ export const ID_CORE: CoreMessages = {
     playerCol: 'Pemain',
     scoreCol: 'Poin',
     qnetCol: 'Q-Net',
+    qlearnCol: 'Q-Learn',
     pts: 'poin',
     empty: 'Belum ada skor peringkat.',
     nameTaken: 'Nama sudah dipakai pemain lain — nama lamamu dipertahankan.',

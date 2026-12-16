@@ -75,7 +75,8 @@ def run_quality_gate(
     *,
     bench_games: int = 50,
     h2h_games: int = 40,
-    ab_games: int = 10,
+    ab_games: int = 30,
+    ab_regression_tolerance: float = 0.10,
     seed: int = 42,
 ) -> GateDecision:
     prod = _measure(
@@ -104,6 +105,11 @@ def run_quality_gate(
     if hof_policies and cand.hof_score + 1e-9 < prod.hof_score:
         reasons.append(
             f"G5 HoF regressed ({cand.hof_score:.3f} < {prod.hof_score:.3f})"
+        )
+    if cand.alpha_beta_score + 1e-9 < prod.alpha_beta_score - ab_regression_tolerance:
+        reasons.append(
+            f"G6 alpha-beta regressed ({cand.alpha_beta_score:.3f}"
+            f" < {prod.alpha_beta_score:.3f} - {ab_regression_tolerance:.2f})"
         )
     improved = (
         cand.benchmark_score > prod.benchmark_score

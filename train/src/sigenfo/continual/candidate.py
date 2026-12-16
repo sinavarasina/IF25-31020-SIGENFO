@@ -61,7 +61,7 @@ def evaluate_model_update(
     *,
     bench_games: int = 50,
     h2h_games: int = 40,
-    ab_games: int = 10,
+    ab_games: int = 30,
     seed: int = 42,
 ) -> tuple[GateDecision, Any, int]:
     meta = read_json(prod_path)
