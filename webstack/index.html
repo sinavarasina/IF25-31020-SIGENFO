@@ -36,79 +36,114 @@
       } catch (e) {}
     </script>
 
-    <title>SIGENFO - Connect 4 Reinforcement Learning</title>
+    <!-- Primary SEO -->
+    <title>SIGENFO - Play Connect 4 vs Reinforcement Learning AI</title>
     <meta
       name="description"
-      content="Play Connect 4 in your browser against trained Q-Network and Q-Learning reinforcement learning agents. Built by Informatics Engineering ITERA."
+      content="Play Connect 4 in your browser against trained Q-Network and Q-Learning reinforcement learning agents. Free, no install, with a global leaderboard. Built by Informatics Engineering students of ITERA."
     />
     <meta
       name="keywords"
-      content="Connect 4, Reinforcement Learning, Q-Network, Q-Learning, AI, Machine Learning, SIGENFO, ITERA, board game"
+      content="connect 4, connect four, four in a row, reinforcement learning, q-network, q-learning, deep q network, ai game, machine learning game, board game online, free browser game, sigenfo, itera"
     />
     <meta
       name="author"
       content="SIGENFO Team - Informatics Engineering ITERA"
     />
     <meta name="application-name" content="SIGENFO Connect 4" />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1"
+    />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="SIGENFO" />
+    <link rel="canonical" href="https://if-25-31020-sigenfo.vercel.app/" />
 
+    <!-- Open Graph: WhatsApp, Facebook, LinkedIn, LINE, Discord -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="SIGENFO Connect 4" />
+    <meta property="og:url" content="https://if-25-31020-sigenfo.vercel.app/" />
     <meta
       property="og:title"
-      content="SIGENFO - Connect 4 Reinforcement Learning"
+      content="SIGENFO - Play Connect 4 vs Reinforcement Learning AI"
     />
     <meta
       property="og:description"
-      content="Play Connect 4 in your browser against trained Q-Network and Q-Learning reinforcement learning agents."
+      content="Beat our trained Q-Network and Q-Learning agents in Connect 4 - free in your browser, no install, with a global leaderboard."
     />
-    <meta property="og:image" content="./og-image.png" />
+    <!-- Absolute URL is REQUIRED: WhatsApp, Telegram, and Facebook do not
+         reliably resolve relative og:image paths. -->
+    <meta
+      property="og:image"
+      content="https://if-25-31020-sigenfo.vercel.app/og-image.png"
+    />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="SIGENFO Connect 4 Reinforcement Learning game board preview"
+      content="SIGENFO Connect 4 - reinforcement learning game board preview"
     />
     <meta property="og:locale" content="en_US" />
     <meta property="og:locale:alternate" content="id_ID" />
 
+    <!-- Twitter/X -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:domain" content="if-25-31020-sigenfo.vercel.app" />
     <meta
       name="twitter:title"
-      content="SIGENFO - Connect 4 Reinforcement Learning"
+      content="SIGENFO - Play Connect 4 vs Reinforcement Learning AI"
     />
     <meta
       name="twitter:description"
-      content="Play Connect 4 in your browser against trained Q-Network and Q-Learning reinforcement learning agents."
+      content="Beat our trained Q-Network and Q-Learning agents in Connect 4 - free in your browser, no install, with a global leaderboard."
     />
-    <meta name="twitter:image" content="./og-image.png" />
+    <meta
+      name="twitter:image"
+      content="https://if-25-31020-sigenfo.vercel.app/og-image.png"
+    />
     <meta
       name="twitter:image:alt"
-      content="SIGENFO Connect 4 Reinforcement Learning game board preview"
+      content="SIGENFO Connect 4 - reinforcement learning game board preview"
     />
 
+    <!-- PWA / mobile -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="SIGENFO" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="./apple-touch-icon.png"
+    />
 
+    <!-- Structured data for search engines -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": ["VideoGame", "WebApplication"],
         "name": "SIGENFO Connect 4",
-        "description": "Browser-based Connect 4 game powered by trained Q-Network and Q-Learning reinforcement learning agents.",
+        "url": "https://if-25-31020-sigenfo.vercel.app/",
+        "image": "https://if-25-31020-sigenfo.vercel.app/og-image.png",
+        "description": "Browser-based Connect 4 game powered by trained Q-Network and Q-Learning reinforcement learning agents, with a ranked leaderboard.",
         "applicationCategory": "Game",
-        "genre": ["Board Game", "Strategy"],
+        "applicationSubCategory": "Board Game",
+        "genre": ["Board Game", "Strategy", "Puzzle"],
+        "keywords": "connect 4, reinforcement learning, q-network, q-learning, ai, machine learning",
         "operatingSystem": "Any",
         "browserRequirements": "Requires a modern browser with JavaScript enabled",
         "inLanguage": ["en", "id"],
         "isAccessibleForFree": true,
+        "playMode": "SinglePlayer",
         "author": {
           "@type": "Organization",
           "name": "SIGENFO - Informatics Engineering ITERA"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
         }
       }
     </script>
