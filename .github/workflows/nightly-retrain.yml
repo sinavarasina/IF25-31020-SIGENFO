@@ -47,6 +47,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Checkout can fail either because the branch genuinely does not
+          # exist OR because of a transient error (network/rate limit).
+          # Build orphan history only if the branch truly does not exist;
+          # if it does, fail the job instead of producing a non-fast-forward push.
+          if git ls-remote --exit-code origin refs/heads/model-artifacts >/dev/null 2>&1; then
+            echo "::error::Branch model-artifacts exists on the remote, but checkout failed (likely a transient error). Failing the job instead of building orphan history."
+            exit 1
+          fi
           rm -rf _artifacts
           mkdir -p _artifacts
           git -C _artifacts init --object-format=sha256 -b model-artifacts
@@ -68,8 +76,15 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           DRY_RUN: ${{ inputs.dry_run || false }}
-          MIN_TRAPS: ${{ inputs.min_traps || 5 }}
+          MIN_TRAPS: ${{ inputs.min_traps }}
         run: |
+          # An explicit 0 must remain usable; empty (scheduled run) falls
+          # back to the default of 5.
+          MIN_TRAPS="${MIN_TRAPS:-5}"
+          if [ -z "$DATABASE_URL" ] && [ "$DRY_RUN" != "true" ]; then
+            echo "::error::Secret DATABASE_URL is not set - the nightly cycle would pass green without ingesting a single match. Set it under Settings > Secrets > Actions."
+            exit 1
+          fi
           TAG="model-$(date -u +%Y%m%d)-${GITHUB_RUN_NUMBER}"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           EXTRA_ARGS=""
@@ -103,9 +118,28 @@ jobs:
           fi
           if [ "$PROMOTED" = "true" ]; then
             git commit -m "chore(models): promote verified continual update (${TAG})"
-            git tag -a "$TAG" -m "Promoted model artifacts ${TAG}"
+            if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null 2>&1; then
+              echo "Tag ${TAG} already exists (re-run) - skipping tag creation."
+            else
+              git tag -a "${TAG}" -m "Promoted model artifacts ${TAG}"
+            fi
             git push origin model-artifacts --follow-tags
           else
             git commit -m "chore(models): refresh trap bank and leaderboard snapshot (${TAG})"
             git push origin model-artifacts
           fi
+
+      - name: Mark matches consumed in PostgreSQL (after successful push)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+        run: |
+          # Must run AFTER the artifacts are committed and pushed. If this
+          # step fails, matches stay unconsumed and are re-fetched the next
+          # night - better than losing trap data permanently.
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Dry run - not marking matches consumed."
+            exit 0
+          fi
+          (cd train && uv run sigenfo continual finalize-db \
+            --decision /tmp/continual-decision.json)

@@ -103,6 +103,7 @@ export const ID_CORE: CoreMessages = {
     qnetCol: 'Q-Net',
     pts: 'poin',
     empty: 'Belum ada skor peringkat.',
+    nameTaken: 'Nama sudah dipakai pemain lain — nama lamamu dipertahankan.',
     rankedHint:
       'Kalahkan Q-Network (+3) atau Q-Learning (+1) untuk poin peringkat.',
     offlineHint:

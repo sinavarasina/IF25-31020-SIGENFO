@@ -18,6 +18,7 @@ export type LeaderboardState = {
   online: boolean
   loading: boolean
   me: PlayerIdentity | null
+  nameTaken: boolean
   refresh: () => void
 }
 
@@ -40,6 +41,7 @@ export function useLeaderboard({
   const [online, setOnline] = useState(false)
   const [loading, setLoading] = useState(true)
   const [me, setMe] = useState<PlayerIdentity | null>(null)
+  const [nameTaken, setNameTaken] = useState(false)
   const ticketRef = useRef<{ gameId: number; ticket: SessionTicket } | null>(
     null,
   )
@@ -77,6 +79,9 @@ export function useLeaderboard({
       if (cancelled || !ticket) return
       ticketRef.current = { gameId, ticket }
       if (ticket.player) setMe(ticket.player)
+      // The "name taken" banner refers to the previous submission; a new
+      // session starts clean.
+      setNameTaken(false)
     })
     return () => {
       cancelled = true
@@ -101,6 +106,7 @@ export function useLeaderboard({
     }).then((res) => {
       if (!res) return
       setMe(res.player)
+      setNameTaken(res.nameTaken)
       refresh()
     })
   }, [
@@ -114,5 +120,5 @@ export function useLeaderboard({
     refresh,
   ])
 
-  return { entries, online, loading, me, refresh }
+  return { entries, online, loading, me, nameTaken, refresh }
 }

@@ -40,6 +40,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         ValueError,
         ArithmeticError,
         KeyError,
+        RuntimeError,
         TypeError,
     ) as exc:
         parser.exit(1, f"sigenfo: {exc}\n")

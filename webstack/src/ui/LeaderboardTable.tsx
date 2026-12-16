@@ -7,13 +7,16 @@ export function LeaderboardTable({
   leaderboard: LeaderboardState
 }) {
   const { t } = useI18n()
-  const { entries, online, loading, me } = leaderboard
+  const { entries, online, loading, me, nameTaken } = leaderboard
 
   return (
     <section className="lb-wrap" aria-label={t.leaderboard.title}>
       {me && (
         <p className="lb-me">
-          <span>{me.displayName}</span>
+          <span>
+            {me.displayName}
+            {nameTaken ? ` — ${t.leaderboard.nameTaken}` : ''}
+          </span>
           <strong>
             {me.score} {t.leaderboard.pts}
           </strong>
@@ -36,7 +39,13 @@ export function LeaderboardTable({
           </thead>
           <tbody>
             {entries.map((row) => {
-              const isMe = me !== null && row.display_name === me.displayName
+              // Identity is matched by player_id; the name is only used as a
+              // fallback for older snapshots without player_id.
+              const isMe =
+                me !== null &&
+                (me.playerId && row.player_id
+                  ? row.player_id === me.playerId
+                  : row.display_name === me.displayName)
               return (
                 <tr key={row.rank} className={isMe ? 'me' : undefined}>
                   <td className="num">#{row.rank}</td>

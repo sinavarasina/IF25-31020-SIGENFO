@@ -10,9 +10,11 @@ export type LeaderboardEntry = {
   wins_linear: number
   games_ranked: number
   best_win_moves: number | null
+  player_id?: string
 }
 
 export type PlayerIdentity = {
+  playerId?: string
   displayName: string
   score: number
 }
@@ -34,5 +36,6 @@ export type RankedMatchSubmission = {
 export type RankedSubmitResult = {
   pointsAwarded: number
   duplicateLine: boolean
+  nameTaken: boolean
   player: PlayerIdentity
 }

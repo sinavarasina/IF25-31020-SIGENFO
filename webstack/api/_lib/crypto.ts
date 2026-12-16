@@ -19,7 +19,10 @@ export function isValidClientUuid(raw: unknown): raw is string {
 export function sanitizeDisplayName(raw: unknown): string | null {
   if (typeof raw !== 'string') return null
   const cleaned = raw
-    .replace(/[\p{Cc}<>`]/gu, '')
+    // Strip control (Cc) and format (Cf, e.g. zero-width space, soft hyphen)
+    // characters so they cannot visually imitate another name or slip past
+    // the unique index.
+    .replace(/[\p{Cc}\p{Cf}<>`]/gu, '')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 24)

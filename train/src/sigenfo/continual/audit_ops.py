@@ -17,6 +17,11 @@ def postgres_from_env() -> PostgresStore | None:
     return PostgresStore(url) if url else None
 
 
+def public_leaderboard_entries(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Drop internal columns (player_id) before publishing a leaderboard snapshot."""
+    return [{k: v for k, v in row.items() if k != "player_id"} for row in rows]
+
+
 def sync_models_to_db(models_dir: Path, leaderboard_out: Path | None) -> int:
     store = postgres_from_env()
     if store is None:
@@ -34,7 +39,10 @@ def sync_models_to_db(models_dir: Path, leaderboard_out: Path | None) -> int:
         rows = store.fetch_top10_leaderboard()
         write_json(
             leaderboard_out,
-            {"updated_at": datetime.now(UTC).isoformat(), "entries": rows},
+            {
+                "updated_at": datetime.now(UTC).isoformat(),
+                "entries": public_leaderboard_entries(rows),
+            },
         )
     return synced
 
@@ -81,22 +89,31 @@ def record_rollback_audit(
     return manifest
 
 
-def finalize_db_cycle(
-    store: PostgresStore,
-    raw_rows: list[dict[str, Any]],
-    artifacts_dir: Path,
-) -> None:
+def finalize_db_cycle(store: PostgresStore, artifacts_dir: Path) -> None:
+    """Sync active models + leaderboard snapshot (safe to run before the push)."""
     for model_id in sorted(VALID_MODELS):
         path = artifacts_dir / f"{model_id}.json"
         if path.is_file():
             artifact = read_json(path)
             ep = int(artifact.get("episode", 0))
             store.upsert_active_model(model_id, ep, artifact)
-    ids = [str(r.get("match_id", "")) for r in raw_rows if r.get("match_id")]
-    store.mark_consumed(ids)
-    store.cleanup_expired_data()
     rows = store.fetch_top10_leaderboard()
     write_json(
         artifacts_dir / "leaderboard.json",
-        {"updated_at": datetime.now(UTC).isoformat(), "entries": rows},
+        {
+            "updated_at": datetime.now(UTC).isoformat(),
+            "entries": public_leaderboard_entries(rows),
+        },
     )
+
+
+def mark_matches_consumed(store: PostgresStore, match_ids: list[str]) -> None:
+    """Mark matches consumed ONLY after artifacts are committed and pushed.
+
+    This used to run at the end of the training cycle; if the git push failed
+    afterwards, the new trap bank vanished with the ephemeral runner workspace
+    while the matches were already marked consumed in the DB, losing the data
+    permanently.
+    """
+    store.mark_consumed(match_ids)
+    store.cleanup_expired_data()

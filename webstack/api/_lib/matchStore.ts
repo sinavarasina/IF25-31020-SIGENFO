@@ -26,19 +26,49 @@ export type RecordMatchInput = {
 export async function recordVerifiedMatch(input: RecordMatchInput): Promise<{
   pointsAwarded: number
   duplicateLine: boolean
-  player: { displayName: string; score: number }
+  nameTaken: boolean
+  player: { playerId: string; displayName: string; score: number }
 }> {
   const client = await getPool().connect()
   try {
     await client.query('begin')
-    await client.query(
-      `insert into players (player_id, display_name)
-       values ($1, $2)
-       on conflict (player_id) do update
-         set display_name = coalesce(excluded.display_name, players.display_name),
-             updated_at = now()`,
-      [input.playerId, input.displayName],
-    )
+    // A name already claimed by another player must not fail the match:
+    // the player keeps their previous name and nameTaken=true is returned.
+    // A unique violation inside a transaction aborts it (25P02), so the
+    // upsert attempt is wrapped in a SAVEPOINT to make it recoverable.
+    let nameTaken = false
+    await client.query('savepoint upsert_player')
+    try {
+      await client.query(
+        `insert into players (player_id, display_name)
+         values ($1, $2)
+         on conflict (player_id) do update
+           set display_name = coalesce(excluded.display_name, players.display_name),
+               updated_at = now()`,
+        [input.playerId, input.displayName],
+      )
+      await client.query('release savepoint upsert_player')
+    } catch (err) {
+      if (
+        err &&
+        typeof err === 'object' &&
+        (err as { code?: string }).code === '23505' &&
+        input.displayName !== null
+      ) {
+        await client.query('rollback to savepoint upsert_player')
+        await client.query('release savepoint upsert_player')
+        nameTaken = true
+        await client.query(
+          `insert into players (player_id, display_name)
+           values ($1, null)
+           on conflict (player_id) do update
+             set updated_at = now()`,
+          [input.playerId],
+        )
+      } else {
+        throw err
+      }
+    }
     const inserted = await client.query(
       `insert into raw_matches (
          player_id, moves, moves_hash, human_side, model_id, model_episode, outcome
@@ -66,7 +96,11 @@ export async function recordVerifiedMatch(input: RecordMatchInput): Promise<{
     const isLWin =
       !duplicateLine && input.modelId === 'linear-q' && input.outcome === 'win'
     const bestMoves = isQWin ? input.moveCount : null
-    const updated = await client.query<{ display_name: string; score: number }>(
+    const updated = await client.query<{
+      player_id: string
+      display_name: string
+      score: number
+    }>(
       `update players
        set score = score + $2,
            wins_qnet = wins_qnet + $3,
@@ -80,7 +114,8 @@ export async function recordVerifiedMatch(input: RecordMatchInput): Promise<{
            end,
            updated_at = now()
        where player_id = $1
-       returning coalesce(display_name, 'Anonymous#' || anon_number::text) as display_name,
+       returning player_id,
+                 coalesce(display_name, 'Anonymous#' || anon_number::text) as display_name,
                  score`,
       [
         input.playerId,
@@ -97,7 +132,12 @@ export async function recordVerifiedMatch(input: RecordMatchInput): Promise<{
     return {
       pointsAwarded: pts,
       duplicateLine,
-      player: { displayName: row.display_name, score: row.score },
+      nameTaken,
+      player: {
+        playerId: row.player_id,
+        displayName: row.display_name,
+        score: row.score,
+      },
     }
   } catch (err) {
     await client.query('rollback')
