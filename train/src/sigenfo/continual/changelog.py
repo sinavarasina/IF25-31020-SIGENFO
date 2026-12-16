@@ -80,7 +80,7 @@ def format_step_summary(
     for model_id, info in results.items():
         p, c = info["prod"], info["candidate"]
         status = "PROMOTED" if info["promoted"] else "REJECTED"
-        notes = "; ".join(info["reasons"]) if info["reasons"] else "All 5 gates passed"
+        notes = "; ".join(info["reasons"]) if info["reasons"] else "All gates passed"
         bench_txt = (
             f"{p['benchmark_score']} -> {c['benchmark_score']}/{c['benchmark_max']}"
         )
