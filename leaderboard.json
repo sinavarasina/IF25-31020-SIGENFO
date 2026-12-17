@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-16T06:56:14.887249+00:00",
+  "updated_at": "2026-12-17T00:58:42.390490+00:00",
   "entries": [
     {
       "rank": 1,
@@ -18,7 +18,7 @@
       "wins_qnet": 8,
       "draws_qnet": 0,
       "wins_linear": 16,
-      "games_ranked": 28,
+      "games_ranked": 32,
       "best_win_moves": 22
     },
     {
@@ -38,21 +38,41 @@
       "wins_qnet": 7,
       "draws_qnet": 1,
       "wins_linear": 0,
-      "games_ranked": 93,
+      "games_ranked": 94,
       "best_win_moves": 16
     },
     {
       "rank": 5,
+      "display_name": "AndikaWindows",
+      "score": 10,
+      "wins_qnet": 3,
+      "draws_qnet": 1,
+      "wins_linear": 0,
+      "games_ranked": 54,
+      "best_win_moves": 25
+    },
+    {
+      "rank": 6,
+      "display_name": "Supreme Being Ardi",
+      "score": 9,
+      "wins_qnet": 3,
+      "draws_qnet": 0,
+      "wins_linear": 0,
+      "games_ranked": 38,
+      "best_win_moves": 28
+    },
+    {
+      "rank": 7,
       "display_name": "Dela",
       "score": 7,
       "wins_qnet": 2,
       "draws_qnet": 1,
       "wins_linear": 0,
-      "games_ranked": 15,
+      "games_ranked": 16,
       "best_win_moves": 33
     },
     {
-      "rank": 6,
+      "rank": 8,
       "display_name": "Anonymous#327",
       "score": 6,
       "wins_qnet": 2,
@@ -62,7 +82,7 @@
       "best_win_moves": 34
     },
     {
-      "rank": 7,
+      "rank": 9,
       "display_name": "Anonymous#8",
       "score": 3,
       "wins_qnet": 1,
@@ -72,17 +92,7 @@
       "best_win_moves": 35
     },
     {
-      "rank": 8,
-      "display_name": "Supreme Being Ardi",
-      "score": 3,
-      "wins_qnet": 1,
-      "draws_qnet": 0,
-      "wins_linear": 0,
-      "games_ranked": 12,
-      "best_win_moves": 39
-    },
-    {
-      "rank": 9,
+      "rank": 10,
       "display_name": "Anonymous#318",
       "score": 3,
       "wins_qnet": 1,
@@ -90,16 +100,6 @@
       "wins_linear": 0,
       "games_ranked": 1,
       "best_win_moves": 39
-    },
-    {
-      "rank": 10,
-      "display_name": "AndikaWindows",
-      "score": 1,
-      "wins_qnet": 0,
-      "draws_qnet": 1,
-      "wins_linear": 0,
-      "games_ranked": 31,
-      "best_win_moves": null
     }
   ]
 }
