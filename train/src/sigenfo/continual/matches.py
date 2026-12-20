@@ -55,3 +55,34 @@ def evaluate_traps(
         )
         total += 1.0 if reward > 0 else (0.5 if reward == 0 else 0.0)
     return total / len(traps)
+
+
+def refresh_solved_streaks(
+    env: AECEnv,
+    policy_factory: PolicyFactory,
+    traps: Sequence[TrapEntry],
+    opponent_factory: PolicyFactory,
+    seed: int,
+) -> list[TrapEntry]:
+    schedule = Random(seed)
+    updated: list[TrapEntry] = []
+    for trap in traps:
+        r_a = Random(schedule.getrandbits(64))
+        r_o = Random(schedule.getrandbits(64))
+        reward = play_from_prefix(
+            env,
+            trap.ai_side,
+            trap.moves,
+            policy_factory(r_a),
+            opponent_factory(r_o),
+        )
+        updated.append(
+            TrapEntry(
+                key=trap.key,
+                moves=trap.moves,
+                ai_side=trap.ai_side,
+                seen=trap.seen,
+                solved_streak=trap.solved_streak + 1 if reward > 0 else 0,
+            )
+        )
+    return updated

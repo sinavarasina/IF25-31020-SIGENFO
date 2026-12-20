@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { LeaderboardState } from '@/app/useLeaderboard'
+import type { LeaderboardState } from '@/leaderboard/types'
 import type { Player } from '@/game/board'
 import type { MoveRecord, Stats } from '@/game/session'
 import { useI18n } from '@/i18n/context'

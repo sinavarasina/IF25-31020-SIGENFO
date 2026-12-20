@@ -1,4 +1,4 @@
-import type { LeaderboardState } from '@/app/useLeaderboard'
+import type { LeaderboardState } from '@/leaderboard/types'
 import { useI18n } from '@/i18n/context'
 
 export function LeaderboardTable({

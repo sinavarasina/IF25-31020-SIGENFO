@@ -1,4 +1,4 @@
-"""Bounded 70/30 curated human-trap bank with deterministic split and LRU eviction."""
+"""Bounded 70/30 curated human-trap bank with deterministic split and streak cap."""
 
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -25,6 +25,7 @@ class TrapEntry:
 class TrapBank:
     train: list[TrapEntry]
     holdout: list[TrapEntry]
+    pending_traps: int = 0
 
 
 def trap_key(moves: tuple[int, ...], ai_side: str) -> str:
@@ -75,6 +76,7 @@ def merge_traps(
     merged = TrapBank(
         train=_evict_to_cap(list(train_map.values()), train_cap),
         holdout=_evict_to_cap(list(holdout_map.values()), holdout_cap),
+        pending_traps=bank.pending_traps + added,
     )
     return merged, added
 
@@ -101,11 +103,12 @@ def _parse_entry(raw: dict[str, Any]) -> TrapEntry:
 
 def load_trap_bank(path: Path) -> TrapBank:
     if not path.is_file():
-        return TrapBank(train=[], holdout=[])
+        return TrapBank(train=[], holdout=[], pending_traps=0)
     data = read_json(path)
     return TrapBank(
         train=[_parse_entry(item) for item in data.get("train", [])],
         holdout=[_parse_entry(item) for item in data.get("holdout", [])],
+        pending_traps=max(0, int(data.get("pending_traps", 0))),
     )
 
 
@@ -113,6 +116,7 @@ def save_trap_bank(path: Path, bank: TrapBank) -> None:
     write_json(
         path,
         {
+            "pending_traps": bank.pending_traps,
             "train": [_serialize_entry(e) for e in bank.train],
             "holdout": [_serialize_entry(e) for e in bank.holdout],
         },

@@ -17,7 +17,7 @@ export async function GET(req: Request): Promise<Response> {
     }
     return jsonResponse(req, active.artifact, 200, {
       'Cache-Control':
-        'public, max-age=60, s-maxage=300, stale-while-revalidate=600',
+        'public, max-age=30, s-maxage=60, stale-while-revalidate=120',
     })
   } catch (err) {
     console.error('[models]', err)

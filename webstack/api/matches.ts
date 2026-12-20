@@ -4,7 +4,7 @@ import {
   sanitizeDisplayName,
   sha256Hex,
 } from './_lib/crypto.js'
-import { loadActiveModel } from './_lib/db.js'
+import { invalidateModelCache, loadActiveModel } from './_lib/db.js'
 import { jsonResponse, optionsResponse } from './_lib/http.js'
 import { recordVerifiedMatch } from './_lib/matchStore.js'
 import { verifyMatchWithPolicy } from './_lib/policy.js'
@@ -24,6 +24,7 @@ export async function POST(req: Request): Promise<Response> {
       moves?: unknown
       humanSide?: unknown
       modelId?: unknown
+      modelEpisode?: unknown
     } | null
     if (!body || !isValidClientUuid(body.clientUuid)) {
       return jsonResponse(req, { error: 'invalid_client_uuid' }, 400)
@@ -43,17 +44,42 @@ export async function POST(req: Request): Promise<Response> {
     ) {
       return jsonResponse(req, { error: 'invalid_moves' }, 400)
     }
+    let clientEpisode: number | undefined
+    if (body.modelEpisode !== undefined) {
+      if (
+        typeof body.modelEpisode !== 'number' ||
+        !Number.isInteger(body.modelEpisode) ||
+        body.modelEpisode < 0
+      ) {
+        return jsonResponse(req, { error: 'invalid_model_episode' }, 400)
+      }
+      clientEpisode = body.modelEpisode
+    }
     const modelId: ModelId = body.modelId
     const playerId = hashPlayerId(body.clientUuid)
-    if (!(await consumeNonce(body.nonce, playerId, modelId))) {
-      return jsonResponse(req, { error: 'invalid_or_expired_nonce' }, 403)
-    }
     if (!(await withinRateLimit(playerId))) {
       return jsonResponse(req, { error: 'rate_limit_exceeded' }, 429)
     }
-    const active = await loadActiveModel(modelId)
+    let active = await loadActiveModel(modelId)
     if (!active) {
       return jsonResponse(req, { error: 'active_model_not_synced' }, 503)
+    }
+    if (clientEpisode !== undefined && active.episode !== clientEpisode) {
+      invalidateModelCache(modelId)
+      active = await loadActiveModel(modelId)
+      if (!active) {
+        return jsonResponse(req, { error: 'active_model_not_synced' }, 503)
+      }
+      if (active.episode !== clientEpisode) {
+        return jsonResponse(
+          req,
+          { error: 'model_version_mismatch', activeEpisode: active.episode },
+          409,
+        )
+      }
+    }
+    if (!(await consumeNonce(body.nonce, playerId, modelId))) {
+      return jsonResponse(req, { error: 'invalid_or_expired_nonce' }, 403)
     }
     const moves = body.moves as number[]
     const check = verifyMatchWithPolicy(moves, body.humanSide, active.artifact)

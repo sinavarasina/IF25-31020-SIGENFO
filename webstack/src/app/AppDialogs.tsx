@@ -1,18 +1,18 @@
 import type { ActiveOpponentState } from '@/app/resolveOpponent'
 import type { AppearanceState } from '@/app/useAppearance'
 import type { GameState } from '@/app/useGame'
-import type { LeaderboardState } from '@/app/useLeaderboard'
 import type { Profile } from '@/app/useProfile'
 import type { ShareState } from '@/app/useShare'
 import type { TrainedModels } from '@/app/useTrainedModel'
 import type { FirstMove } from '@/game/first-move'
 import type { GameResult } from '@/game/session'
+import type { LeaderboardState } from '@/leaderboard/types'
 import type { TrainedModelId } from '@/model/catalog'
 import type { OpponentKind } from '@/agent/opponent'
-import { CustomizeDialog } from './CustomizeDialog'
-import { ResultModal } from './ResultModal'
-import { SetupDialog } from './SetupDialog'
-import { StatsDialog } from './StatsDialog'
+import { CustomizeDialog } from '@/ui/CustomizeDialog'
+import { ResultModal } from '@/ui/ResultModal'
+import { SetupDialog } from '@/ui/SetupDialog'
+import { StatsDialog } from '@/ui/StatsDialog'
 
 export type ActiveSheet = 'setup' | 'customize' | 'stats' | null
 

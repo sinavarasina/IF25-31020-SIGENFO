@@ -11,8 +11,8 @@ import { useTrainedModel } from '@/app/useTrainedModel'
 import type { FirstMove } from '@/game/first-move'
 import { I18nProvider } from '@/i18n/I18nProvider'
 import type { TrainedModelId } from '@/model/catalog'
-import { AppDialogs } from '@/ui/AppDialogs'
-import type { ActiveSheet } from '@/ui/AppDialogs'
+import { AppDialogs } from '@/app/AppDialogs'
+import type { ActiveSheet } from '@/app/AppDialogs'
 import { GameStage } from '@/ui/GameStage'
 import { TopBar } from '@/ui/TopBar'
 
@@ -35,6 +35,7 @@ export function App() {
     name: profile.name,
     activeOpponent: opp.active,
     selectedModel: opp.selectedModel,
+    selectedModelEpisode: opp.artifact?.episode ?? null,
   })
   const share = useShare({
     session: game.session,

@@ -8,19 +8,13 @@ import {
 } from '@/leaderboard/client'
 import type {
   LeaderboardEntry,
+  LeaderboardState,
   PlayerIdentity,
   SessionTicket,
 } from '@/leaderboard/types'
 import type { TrainedModelId } from '@/model/catalog'
 
-export type LeaderboardState = {
-  entries: LeaderboardEntry[]
-  online: boolean
-  loading: boolean
-  me: PlayerIdentity | null
-  nameTaken: boolean
-  refresh: () => void
-}
+export type { LeaderboardState } from '@/leaderboard/types'
 
 export type LeaderboardInput = {
   gameId: number
@@ -28,6 +22,7 @@ export type LeaderboardInput = {
   name: string
   activeOpponent: OpponentKind
   selectedModel: TrainedModelId | null
+  selectedModelEpisode: number | null
 }
 
 export function useLeaderboard({
@@ -36,15 +31,17 @@ export function useLeaderboard({
   name,
   activeOpponent,
   selectedModel,
+  selectedModelEpisode,
 }: LeaderboardInput): LeaderboardState {
   const [entries, setEntries] = useState<LeaderboardEntry[]>([])
   const [online, setOnline] = useState(false)
   const [loading, setLoading] = useState(true)
   const [me, setMe] = useState<PlayerIdentity | null>(null)
   const [nameTaken, setNameTaken] = useState(false)
-  const ticketRef = useRef<{ gameId: number; ticket: SessionTicket } | null>(
-    null,
-  )
+  const [activeTicket, setActiveTicket] = useState<{
+    gameId: number
+    ticket: SessionTicket
+  } | null>(null)
   const submittedGameRef = useRef<number | null>(null)
 
   const refresh = useCallback(() => {
@@ -70,14 +67,11 @@ export function useLeaderboard({
   }, [])
 
   useEffect(() => {
-    if (activeOpponent !== 'trained' || selectedModel === null) {
-      ticketRef.current = null
-      return
-    }
+    if (activeOpponent !== 'trained' || selectedModel === null) return
     let cancelled = false
     void issueMatchSession(selectedModel).then((ticket) => {
       if (cancelled || !ticket) return
-      ticketRef.current = { gameId, ticket }
+      setActiveTicket({ gameId, ticket })
       if (ticket.player) setMe(ticket.player)
       // The "name taken" banner refers to the previous submission; a new
       // session starts clean.
@@ -92,17 +86,17 @@ export function useLeaderboard({
     if (session.status === 'playing') return
     if (activeOpponent !== 'trained' || selectedModel === null) return
     if (submittedGameRef.current === gameId) return
-    const current = ticketRef.current
-    if (!current || current.gameId !== gameId) return
-    if (current.ticket.modelId !== selectedModel) return
+    if (!activeTicket || activeTicket.gameId !== gameId) return
+    if (activeTicket.ticket.modelId !== selectedModel) return
     submittedGameRef.current = gameId
 
     void submitRankedMatch({
-      nonce: current.ticket.nonce,
+      nonce: activeTicket.ticket.nonce,
       name,
       moves: session.moves.map((m) => m.column),
       humanSide: session.human,
       modelId: selectedModel,
+      modelEpisode: selectedModelEpisode ?? undefined,
     }).then((res) => {
       if (!res) return
       setMe(res.player)
@@ -111,12 +105,14 @@ export function useLeaderboard({
     })
   }, [
     gameId,
+    activeTicket,
     session.status,
     session.moves,
     session.human,
     name,
     activeOpponent,
     selectedModel,
+    selectedModelEpisode,
     refresh,
   ])
 
