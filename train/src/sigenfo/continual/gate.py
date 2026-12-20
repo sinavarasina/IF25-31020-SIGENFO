@@ -1,4 +1,4 @@
-"""5-tier hard quality gate guaranteeing zero production model degradation."""
+"""Multi-tier (G2-G6) hard quality gate preventing production model degradation."""
 
 from collections.abc import Sequence
 from dataclasses import dataclass

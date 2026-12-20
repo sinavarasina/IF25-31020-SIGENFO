@@ -1,7 +1,7 @@
 """Scheme-agnostic hyperparameter study runner."""
 
 from collections.abc import Iterable, Mapping
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from random import Random
@@ -11,10 +11,10 @@ from typing import Any
 
 from pettingzoo import AECEnv
 
-from ..common.io import write_json
 from ..evaluation.benchmark import write_evaluation_report
 from ..schemes.contract import RunConfig, TrainingScheme, validate_run_config
-from .train import run_training
+from .study_summary import write_study_summary
+from .trial_sequential import run_trials_sequential
 from .trial_worker import TrialResult, run_trials_parallel
 
 type ParamOverrides = Mapping[str, Any]
@@ -30,42 +30,6 @@ class StudyResult:
     best_validation_score: int
     trials: tuple[TrialResult, ...]
     summary_path: Path
-
-
-def _run_sequential[State, Snapshot, Params](
-    env: AECEnv,
-    scheme: TrainingScheme[State, Snapshot, Params],
-    run_config: RunConfig,
-    parsed: tuple[Params, ...],
-    out: Path,
-    env_hash: str,
-    strategy: str,
-) -> list[TrialResult]:
-    results: list[TrialResult] = []
-    total = len(parsed)
-    for trial_id, params in enumerate(parsed, start=1):
-        print(
-            f"[{strategy}/{scheme.name}] Trial {trial_id}/{total} | "
-            f"params={scheme.serialize_params(params)}",
-            flush=True,
-        )
-        trial_dir = out / f"trial-{trial_id:03d}"
-        t0 = perf_counter()
-        outcome = run_training(
-            env, scheme, run_config, params, trial_dir, env_hash, run_test=False
-        )
-        results.append(
-            TrialResult(
-                trial_id=trial_id,
-                params=outcome.params,
-                best_episode=outcome.best_episode,
-                best_validation_score=outcome.best_validation_score,
-                max_validation_score=outcome.max_validation_score,
-                duration_seconds=round(perf_counter() - t0, 2),
-                trial_dir=trial_dir.name,
-            )
-        )
-    return results
 
 
 def run_study[State, Snapshot, Params](
@@ -95,7 +59,7 @@ def run_study[State, Snapshot, Params](
             scheme, run_config, parsed, out, env_path, env_hash, strategy, workers
         )
     else:
-        results = _run_sequential(
+        results = run_trials_sequential(
             env, scheme, run_config, parsed, out, env_hash, strategy
         )
     best = max(results, key=lambda item: item.best_validation_score)
@@ -114,25 +78,19 @@ def run_study[State, Snapshot, Params](
             output=out / "evaluation.json",
             scheme=scheme.name,
         )
-    finished_at = datetime.now(UTC).isoformat()
-    summary_path = out / "study.json"
-    write_json(
-        summary_path,
-        {
-            "strategy": strategy,
-            "scheme": scheme.name,
-            "started_at": started_at,
-            "finished_at": finished_at,
-            "duration_seconds": round(perf_counter() - t0, 2),
-            "workers": workers,
-            "run": asdict(run_config),
-            "environment_sha256": env_hash,
-            "best_trial_id": best.trial_id,
-            "best_model": best_model_path.name,
-            "best_params": best.params,
-            "best_validation_score": best.best_validation_score,
-            "trials": [asdict(item) for item in results],
-        },
+    summary_path = write_study_summary(
+        out,
+        strategy=strategy,
+        scheme_name=scheme.name,
+        started_at=started_at,
+        finished_at=datetime.now(UTC).isoformat(),
+        duration_seconds=round(perf_counter() - t0, 2),
+        workers=workers,
+        run_config=run_config,
+        env_hash=env_hash,
+        best=best,
+        best_model_name=best_model_path.name,
+        results=results,
     )
     return StudyResult(
         strategy=strategy,

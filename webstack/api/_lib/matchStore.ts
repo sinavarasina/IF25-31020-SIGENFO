@@ -1,4 +1,5 @@
 import { getPool } from './db.js'
+import { upsertPlayerName } from './playerUpsert.js'
 import type { MatchOutcome } from './policy.js'
 import type { ModelId } from './sessionStore.js'
 
@@ -32,43 +33,11 @@ export async function recordVerifiedMatch(input: RecordMatchInput): Promise<{
   const client = await getPool().connect()
   try {
     await client.query('begin')
-    // A name already claimed by another player must not fail the match:
-    // the player keeps their previous name and nameTaken=true is returned.
-    // A unique violation inside a transaction aborts it (25P02), so the
-    // upsert attempt is wrapped in a SAVEPOINT to make it recoverable.
-    let nameTaken = false
-    await client.query('savepoint upsert_player')
-    try {
-      await client.query(
-        `insert into players (player_id, display_name)
-         values ($1, $2)
-         on conflict (player_id) do update
-           set display_name = coalesce(excluded.display_name, players.display_name),
-               updated_at = now()`,
-        [input.playerId, input.displayName],
-      )
-      await client.query('release savepoint upsert_player')
-    } catch (err) {
-      if (
-        err &&
-        typeof err === 'object' &&
-        (err as { code?: string }).code === '23505' &&
-        input.displayName !== null
-      ) {
-        await client.query('rollback to savepoint upsert_player')
-        await client.query('release savepoint upsert_player')
-        nameTaken = true
-        await client.query(
-          `insert into players (player_id, display_name)
-           values ($1, null)
-           on conflict (player_id) do update
-             set updated_at = now()`,
-          [input.playerId],
-        )
-      } else {
-        throw err
-      }
-    }
+    const nameTaken = await upsertPlayerName(
+      client,
+      input.playerId,
+      input.displayName,
+    )
     const inserted = await client.query(
       `insert into raw_matches (
          player_id, moves, moves_hash, human_side, model_id, model_episode, outcome

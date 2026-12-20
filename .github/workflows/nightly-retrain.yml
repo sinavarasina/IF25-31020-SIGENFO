@@ -129,17 +129,17 @@ jobs:
             git push origin model-artifacts
           fi
 
-      - name: Mark matches consumed in PostgreSQL (after successful push)
+      - name: Sync active models and mark matches consumed in PostgreSQL (after push)
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           DRY_RUN: ${{ inputs.dry_run || false }}
         run: |
-          # Must run AFTER the artifacts are committed and pushed. If this
-          # step fails, matches stay unconsumed and are re-fetched the next
-          # night - better than losing trap data permanently.
+          # Runs strictly AFTER artifacts are committed & pushed so DB never
+          # serves an unpushed model and failed pushes never drop trap matches.
           if [ "$DRY_RUN" = "true" ]; then
-            echo "Dry run - not marking matches consumed."
+            echo "Dry run - skipping PostgreSQL finalization."
             exit 0
           fi
           (cd train && uv run sigenfo continual finalize-db \
-            --decision /tmp/continual-decision.json)
+            --decision /tmp/continual-decision.json \
+            --artifacts-dir ../_artifacts)

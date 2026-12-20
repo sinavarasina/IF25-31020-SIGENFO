@@ -5,7 +5,10 @@ export function sha256Hex(input: string): string {
 }
 
 export function hashPlayerId(clientUuid: string): string {
-  const salt = process.env.SERVER_SALT ?? 'sigenfo-default-salt'
+  const salt = process.env.SERVER_SALT?.trim()
+  if (!salt) {
+    throw new Error('SERVER_SALT environment variable is required')
+  }
   return sha256Hex(`${salt}:${clientUuid.trim()}`)
 }
 

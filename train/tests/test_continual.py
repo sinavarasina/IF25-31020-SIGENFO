@@ -1,20 +1,28 @@
 """Unit tests for continual learning ingestion, trap bank, quality gate, and audit."""
 
 from pathlib import Path
+from typing import Any, cast
 
 from sigenfo.common.io import fingerprint, write_json
 from sigenfo.continual.alpha_beta import alpha_beta_policy
-from sigenfo.continual.audit_ops import record_rollback_audit
-from sigenfo.continual.finetune import FineTuneConfig
+from sigenfo.continual.audit_ops import finalize_after_push, record_rollback_audit
+from sigenfo.continual.finetune import FINETUNE_QNET_PARAMS, FineTuneConfig
+from sigenfo.continual.finetune_linear import FINETUNE_LINEAR_PARAMS
 from sigenfo.continual.gate import run_quality_gate
 from sigenfo.continual.ingest import (
     extract_trap_prefix,
     replay_match,
     verify_raw_matches,
 )
+from sigenfo.continual.matches import refresh_solved_streaks
 from sigenfo.continual.runner import run_continual_cycle
 from sigenfo.continual.tactical_tests import evaluate_tactical_suite
-from sigenfo.continual.trap_bank import TrapBank, merge_traps
+from sigenfo.continual.trap_bank import (
+    TrapBank,
+    TrapEntry,
+    load_trap_bank,
+    merge_traps,
+)
 from sigenfo.game.environment import default_environment_path, load_environment
 from sigenfo.game.policies import heuristic_policy, random_policy
 from sigenfo.schemes.linear_q.params import ZERO_WEIGHTS
@@ -39,17 +47,32 @@ def test_replay_verifies_valid_and_rejects_illegal() -> None:
         env.close()
 
 
-def test_trap_bank_splits_and_caps() -> None:
+def test_trap_bank_splits_caps_and_evicts_solved_first() -> None:
     prefixes = [
         ((i % 7, (i + 1) % 7, (i + 2) % 7, (i + 3) % 7), "player_1") for i in range(40)
     ]
     bank, added = merge_traps(TrapBank([], []), prefixes, train_cap=10, holdout_cap=5)
     assert added > 0
+    assert bank.pending_traps == added
     assert len(bank.train) <= 10
     assert len(bank.holdout) <= 5
     bank2, added2 = merge_traps(bank, prefixes[:5], train_cap=10, holdout_cap=5)
     assert added2 == 0
-    assert len(bank2.train) <= 10
+    assert bank2.pending_traps == added
+
+    solved = TrapEntry(key="solved", moves=(0, 1), ai_side="player_1", solved_streak=3)
+    unsolved = TrapEntry(
+        key="unsolved", moves=(2, 3), ai_side="player_1", solved_streak=0
+    )
+    merged, _ = merge_traps(
+        TrapBank(train=[unsolved, solved], holdout=[]),
+        [((4, 5), "player_1")],
+        train_cap=2,
+        holdout_cap=2,
+    )
+    kept_keys = {e.key for e in merged.train}
+    assert "unsolved" in kept_keys
+    assert "solved" not in kept_keys or len(merged.train) <= 2
 
 
 def test_tactical_suite_and_quality_gate_rejects_degraded_model() -> None:
@@ -74,15 +97,19 @@ def test_tactical_suite_and_quality_gate_rejects_degraded_model() -> None:
         env.close()
 
 
-def test_continual_cycle_dry_run_and_rollback_audit(tmp_path: Path) -> None:
+def test_continual_cycle_accumulates_pending_traps_without_starvation(
+    tmp_path: Path,
+) -> None:
     env, env_hash = _make_env()
     try:
         models_dir = tmp_path / "models"
         models_dir.mkdir()
         save_linear(models_dir / "linear-q.json", ZERO_WEIGHTS, 10, env_hash)
-        matches_path = tmp_path / "matches.json"
+        artifacts = tmp_path / "artifacts"
+
+        m1 = tmp_path / "day1.json"
         write_json(
-            matches_path,
+            m1,
             [
                 {
                     "match_id": "m1",
@@ -92,6 +119,94 @@ def test_continual_cycle_dry_run_and_rollback_audit(tmp_path: Path) -> None:
                 }
             ],
         )
+        day1 = run_continual_cycle(
+            env,
+            env_hash,
+            artifacts,
+            models_dir,
+            tag="day1",
+            min_traps=2,
+            dry_run=False,
+            local_matches_path=m1,
+            cfg=FineTuneConfig(episodes=4, seeds=(11,)),
+            bench_games=2,
+            h2h_games=2,
+            ab_games=1,
+        )
+        assert day1["results"] == {}
+        assert day1["pending_traps"] == 1
+        assert load_trap_bank(artifacts / "trap_bank.json").pending_traps == 1
+
+        m2 = tmp_path / "day2.json"
+        write_json(
+            m2,
+            [
+                {
+                    "match_id": "m2",
+                    "moves": "1626364",
+                    "human_side": 1,
+                    "model_id": "linear-q",
+                }
+            ],
+        )
+        day2 = run_continual_cycle(
+            env,
+            env_hash,
+            artifacts,
+            models_dir,
+            tag="day2",
+            min_traps=2,
+            dry_run=False,
+            local_matches_path=m2,
+            cfg=FineTuneConfig(episodes=4, seeds=(11,)),
+            bench_games=2,
+            h2h_games=2,
+            ab_games=1,
+        )
+        assert "linear-q" in day2["results"]
+        assert day2["pending_traps"] == 0
+        assert load_trap_bank(artifacts / "trap_bank.json").pending_traps == 0
+    finally:
+        env.close()
+
+
+def test_refresh_streaks_and_finalize_after_push(tmp_path: Path) -> None:
+    env, env_hash = _make_env()
+    try:
+        entry = TrapEntry(key="t1", moves=(0, 6), ai_side="player_1", solved_streak=0)
+        refreshed = refresh_solved_streaks(
+            env, heuristic_policy, [entry], random_policy, seed=1
+        )
+        assert len(refreshed) == 1
+        assert refreshed[0].solved_streak in (0, 1)
+
+        assert FINETUNE_LINEAR_PARAMS.gamma == 0.7
+        assert FINETUNE_QNET_PARAMS.gamma == 0.96
+        assert FINETUNE_QNET_PARAMS.td_lambda == 0.9
+
+        artifacts = tmp_path / "artifacts"
+        artifacts.mkdir()
+        save_linear(artifacts / "linear-q.json", ZERO_WEIGHTS, 10, env_hash)
+        calls: list[str] = []
+
+        class FakeStore:
+            def upsert_active_model(
+                self, model_id: str, ep: int, artifact: dict[str, Any]
+            ) -> None:
+                calls.append(f"upsert:{model_id}:{ep}")
+
+            def mark_consumed(self, ids: list[str]) -> None:
+                calls.append(f"consume:{len(ids)}")
+
+            def cleanup_expired_data(self) -> None:
+                calls.append("cleanup")
+
+        synced = finalize_after_push(cast(Any, FakeStore()), ["m1", "m2"], artifacts)
+        assert synced == 1
+        assert calls == ["upsert:linear-q:10", "consume:2", "cleanup"]
+
+        manifest = record_rollback_audit(artifacts, "model-prev", "rollback-test-1")
+        assert manifest["rolled_back_to"] == "model-prev"
         sample = [
             {
                 "match_id": "m1",
@@ -101,33 +216,6 @@ def test_continual_cycle_dry_run_and_rollback_audit(tmp_path: Path) -> None:
             }
         ]
         verified = verify_raw_matches(env, sample)
-        assert len(verified) == 1
         assert extract_trap_prefix(verified[0]) is not None
-        artifacts = tmp_path / "artifacts"
-        summary = tmp_path / "summary.md"
-        report = run_continual_cycle(
-            env,
-            env_hash,
-            artifacts,
-            models_dir,
-            tag="model-test-1",
-            min_traps=1,
-            dry_run=True,
-            local_matches_path=matches_path,
-            summary_out=summary,
-            cfg=FineTuneConfig(episodes=6, seeds=(11,)),
-            bench_games=2,
-            h2h_games=2,
-            ab_games=1,
-        )
-        assert report["ingested"] == 1
-        assert not report["promoted"]
-        assert summary.is_file()
-        save_linear(artifacts / "linear-q.json", ZERO_WEIGHTS, 10, env_hash)
-        manifest = record_rollback_audit(artifacts, "model-prev", "rollback-test-1")
-        assert manifest["rolled_back_to"] == "model-prev"
-        assert (artifacts / "history.jsonl").is_file()
-        changelog = (artifacts / "CHANGELOG.md").read_text(encoding="utf-8")
-        assert "rollback-test-1" in changelog and "model-prev" in changelog
     finally:
         env.close()

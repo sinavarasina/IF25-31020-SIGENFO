@@ -1,7 +1,7 @@
 import { features } from './features'
 import type { Features } from './features'
 
-/** Bobot pembanding di `evaluation.py`, dipakai apa adanya. */
+/** Bobot pembanding di `evaluation/benchmark.py`, dipakai apa adanya. */
 export const HEURISTIC_WEIGHTS: Features = [10, -8, 0.5, 2, 0.2]
 
 export function score(weights: Features, values: Features): number {

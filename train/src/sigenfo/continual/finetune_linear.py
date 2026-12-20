@@ -11,9 +11,17 @@ from ..game.policies import PolicyFactory, linear_policy
 from ..schemes.linear_q.learner import LinearQState
 from ..schemes.linear_q.learner import select_action as lin_select
 from ..schemes.linear_q.learner import update_weights as lin_update
-from ..schemes.linear_q.params import DEFAULT_PARAMS as LIN_DEFAULTS
+from ..schemes.linear_q.params import LinearQParams
 from .prefix_play import FineTuneConfig, pick_opponent, play_from_prefix
 from .trap_bank import TrapEntry
+
+# Champion-aligned hyperparameters from docs/tuning-linear-q.md (Round 2: 662/800).
+FINETUNE_LINEAR_PARAMS = LinearQParams(
+    alpha=0.2,
+    gamma=0.7,
+    epsilon_start=0.7,
+    epsilon_end=0.05,
+)
 
 
 def finetune_linear_q(
@@ -26,7 +34,7 @@ def finetune_linear_q(
 ) -> Features:
     rng = Random(seed)
     state = LinearQState(weights=prod_weights)
-    base_alpha = LIN_DEFAULTS.alpha * cfg.lr_scale
+    base_alpha = FINETUNE_LINEAR_PARAMS.alpha * cfg.lr_scale
     for ep in range(cfg.episodes):
         frac = ep / max(1, cfg.episodes)
         alpha = base_alpha * (1.0 - 0.8 * frac)
@@ -46,7 +54,7 @@ def finetune_linear_q(
             lambda obs, r=act_rng, e=eps: lin_select(state, obs, r, e),
             opp,
             lambda rew, nxt, a=alpha: lin_update(
-                state, rew, nxt, a, LIN_DEFAULTS.gamma
+                state, rew, nxt, a, FINETUNE_LINEAR_PARAMS.gamma
             ),
         )
         pull = alpha * cfg.anchor_lambda

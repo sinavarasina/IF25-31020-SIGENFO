@@ -22,10 +22,7 @@ def public_leaderboard_entries(rows: list[dict[str, Any]]) -> list[dict[str, Any
     return [{k: v for k, v in row.items() if k != "player_id"} for row in rows]
 
 
-def sync_models_to_db(models_dir: Path, leaderboard_out: Path | None) -> int:
-    store = postgres_from_env()
-    if store is None:
-        raise ValueError("DATABASE_URL environment variable is required")
+def upsert_models_from_dir(store: PostgresStore, models_dir: Path) -> int:
     synced = 0
     for model_id in sorted(VALID_MODELS):
         path = models_dir / f"{model_id}.json"
@@ -35,15 +32,28 @@ def sync_models_to_db(models_dir: Path, leaderboard_out: Path | None) -> int:
         episode = int(artifact.get("episode", 0))
         store.upsert_active_model(model_id, episode, artifact)
         synced += 1
+    return synced
+
+
+def snapshot_leaderboard(store: PostgresStore, leaderboard_out: Path) -> None:
+    """Read top-10 leaderboard from PostgreSQL and write a public JSON snapshot."""
+    rows = store.fetch_top10_leaderboard()
+    write_json(
+        leaderboard_out,
+        {
+            "updated_at": datetime.now(UTC).isoformat(),
+            "entries": public_leaderboard_entries(rows),
+        },
+    )
+
+
+def sync_models_to_db(models_dir: Path, leaderboard_out: Path | None) -> int:
+    store = postgres_from_env()
+    if store is None:
+        raise ValueError("DATABASE_URL environment variable is required")
+    synced = upsert_models_from_dir(store, models_dir)
     if leaderboard_out is not None:
-        rows = store.fetch_top10_leaderboard()
-        write_json(
-            leaderboard_out,
-            {
-                "updated_at": datetime.now(UTC).isoformat(),
-                "entries": public_leaderboard_entries(rows),
-            },
-        )
+        snapshot_leaderboard(store, leaderboard_out)
     return synced
 
 
@@ -89,31 +99,19 @@ def record_rollback_audit(
     return manifest
 
 
-def finalize_db_cycle(store: PostgresStore, artifacts_dir: Path) -> None:
-    """Sync active models + leaderboard snapshot (safe to run before the push)."""
-    for model_id in sorted(VALID_MODELS):
-        path = artifacts_dir / f"{model_id}.json"
-        if path.is_file():
-            artifact = read_json(path)
-            ep = int(artifact.get("episode", 0))
-            store.upsert_active_model(model_id, ep, artifact)
-    rows = store.fetch_top10_leaderboard()
-    write_json(
-        artifacts_dir / "leaderboard.json",
-        {
-            "updated_at": datetime.now(UTC).isoformat(),
-            "entries": public_leaderboard_entries(rows),
-        },
-    )
+def finalize_after_push(
+    store: PostgresStore,
+    match_ids: list[str],
+    artifacts_dir: Path | None = None,
+) -> int:
+    """Sync active models and mark matches consumed ONLY after git push succeeds.
 
-
-def mark_matches_consumed(store: PostgresStore, match_ids: list[str]) -> None:
-    """Mark matches consumed ONLY after artifacts are committed and pushed.
-
-    This used to run at the end of the training cycle; if the git push failed
-    afterwards, the new trap bank vanished with the ephemeral runner workspace
-    while the matches were already marked consumed in the DB, losing the data
-    permanently.
+    Keeping all DB writes strictly after pushing to `model-artifacts` prevents
+    split-brain (DB serving an unpushed model) and lost trap data on push failure.
     """
+    synced = (
+        upsert_models_from_dir(store, artifacts_dir) if artifacts_dir is not None else 0
+    )
     store.mark_consumed(match_ids)
     store.cleanup_expired_data()
+    return synced

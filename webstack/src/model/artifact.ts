@@ -11,11 +11,6 @@ export type LinearArtifact = {
 
 export type ModelArtifact = LinearArtifact | QNetworkArtifact
 
-const MODEL_URLS = [
-  `${import.meta.env.BASE_URL}models/model.json`,
-  `${import.meta.env.BASE_URL}models/model_weights.json`,
-] as const
-
 function parseLinearArtifact(data: Record<string, unknown>): LinearArtifact {
   if (data.feature_version !== FEATURE_VERSION) {
     throw new Error(
@@ -73,12 +68,4 @@ export async function fetchJson(url: string): Promise<unknown | null> {
   const type = response.headers.get('content-type') ?? ''
   if (!type.includes('json')) return null
   return response.json()
-}
-
-export async function loadArtifact(): Promise<ModelArtifact | null> {
-  for (const url of MODEL_URLS) {
-    const raw = await fetchJson(url)
-    if (raw !== null) return parseArtifact(raw)
-  }
-  return null
 }

@@ -31,6 +31,7 @@ export type RankedMatchSubmission = {
   moves: number[]
   humanSide: Player
   modelId: TrainedModelId
+  modelEpisode?: number
 }
 
 export type RankedSubmitResult = {
@@ -38,4 +39,13 @@ export type RankedSubmitResult = {
   duplicateLine: boolean
   nameTaken: boolean
   player: PlayerIdentity
+}
+
+export type LeaderboardState = {
+  entries: LeaderboardEntry[]
+  online: boolean
+  loading: boolean
+  me: PlayerIdentity | null
+  nameTaken: boolean
+  refresh: () => void
 }

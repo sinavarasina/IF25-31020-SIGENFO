@@ -11,7 +11,11 @@ function buildPoolConfig(rawUrl: string): {
   const isLocal =
     parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1'
 
-  if (sslmode === 'disable' || sslmode === 'verify-full') {
+  if (
+    sslmode === 'disable' ||
+    sslmode === 'verify-ca' ||
+    sslmode === 'verify-full'
+  ) {
     return { connectionString: rawUrl }
   }
 
@@ -45,6 +49,10 @@ const modelCache = new Map<
   string,
   { expiresAt: number; episode: number; artifact: Record<string, unknown> }
 >()
+
+export function invalidateModelCache(modelId: string): void {
+  modelCache.delete(modelId)
+}
 
 export async function loadActiveModel(modelId: string): Promise<{
   episode: number

@@ -9,7 +9,7 @@ from pettingzoo import AECEnv
 
 from ..common.io import read_json, write_json
 from .audit_ops import (
-    mark_matches_consumed,
+    finalize_after_push,
     postgres_from_env,
     record_rollback_audit,
     sync_models_to_db,
@@ -49,9 +49,10 @@ def add_continual_subcommands(
     fin_p = sub.add_parser(
         "finalize-db",
         parents=[env_parent],
-        help="Mark verified matches consumed after artifacts push",
+        help="Sync active models and mark matches consumed after artifacts push",
     )
     fin_p.add_argument("--decision", type=Path, required=True)
+    fin_p.add_argument("--artifacts-dir", type=Path, default=None)
 
     rb_p = sub.add_parser(
         "record-rollback", parents=[env_parent], help="Record rollback in manifest"
@@ -73,8 +74,8 @@ def run_continual_command(env: AECEnv, args: Namespace, env_hash: str) -> Path:
             raise ValueError("DATABASE_URL environment variable is required")
         report = read_json(args.decision)
         ids = [str(m) for m in report.get("consumed_match_ids", []) if m]
-        mark_matches_consumed(store, ids)
-        print(f"Marked {len(ids)} match(es) consumed")
+        synced = finalize_after_push(store, ids, args.artifacts_dir)
+        print(f"Synced {synced} model(s) and marked {len(ids)} match(es) consumed")
         return args.decision
     if action == "record-rollback":
         record_rollback_audit(args.artifacts_dir, args.target_ref, args.tag)

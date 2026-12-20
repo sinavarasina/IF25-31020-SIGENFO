@@ -1,26 +1,20 @@
 """End-to-end daily continual learning cycle runner."""
 
 import json
-import shutil
 from pathlib import Path
 from typing import Any, cast
 
 from pettingzoo import AECEnv
 
-from ..common.io import read_json
-from ..schemes.linear_q.storage import save_model as save_lin_model
-from ..schemes.q_network.storage import save_model as save_qn_model
-from .audit_ops import finalize_db_cycle, postgres_from_env
-from .candidate import evaluate_model_update
+from ..game.policies import heuristic_policy
+from ..schemes.q_network.storage import load_policy as load_qn_policy
+from .audit_ops import postgres_from_env, snapshot_leaderboard
 from .finetune import FineTuneConfig
 from .ingest import VALID_MODELS, extract_trap_prefix, verify_raw_matches
-from .manifest import (
-    decision_to_dict,
-    format_step_summary,
-    rotate_hall_of_fame,
-    update_manifest,
-)
+from .manifest import format_step_summary, update_manifest
+from .matches import refresh_solved_streaks
 from .pg_store import PostgresStore, PostgresStoreError
+from .promote import ensure_prod_model, run_model_updates
 from .trap_bank import load_trap_bank, merge_traps, save_trap_bank
 
 
@@ -36,19 +30,6 @@ def _load_raw_rows(
         return store.fetch_unconsumed_matches()
     except PostgresStoreError:
         return []
-
-
-def _ensure_prod_model(
-    artifacts_dir: Path, fallback_dir: Path, model_id: str
-) -> Path | None:
-    prod = artifacts_dir / f"{model_id}.json"
-    if prod.is_file():
-        return prod
-    seed_src = fallback_dir / f"{model_id}.json"
-    if not seed_src.is_file():
-        return None
-    shutil.copy2(seed_src, prod)
-    return prod
 
 
 def run_continual_cycle(
@@ -77,45 +58,43 @@ def run_continual_cycle(
     merged_bank, new_traps = merge_traps(load_trap_bank(bank_path), prefixes)
     results: dict[str, dict[str, Any]] = {}
     any_promoted = False
+    ran_finetune = merged_bank.pending_traps >= min_traps
 
-    if new_traps >= min_traps:
-        hof_dir = artifacts_dir / "hall_of_fame"
-        for model_id in sorted(VALID_MODELS):
-            prod = _ensure_prod_model(artifacts_dir, fallback_models_dir, model_id)
-            if prod is None:
-                continue
-            decision, cand_w, next_ep = evaluate_model_update(
-                env,
-                model_id,
-                prod,
-                merged_bank,
-                hof_dir,
-                env_hash,
-                run_cfg,
-                bench_games=bench_games,
-                h2h_games=h2h_games,
-                ab_games=ab_games,
-            )
-            results[model_id] = decision_to_dict(decision, next_ep)
-            if decision.promoted and not dry_run:
-                any_promoted = True
-                rotate_hall_of_fame(hof_dir, model_id, prod, tag)
-                if model_id == "q-network":
-                    save_qn_model(prod, cand_w, next_ep, env_hash)
-                else:
-                    save_lin_model(prod, cand_w, next_ep, env_hash)
-                if store is not None:
-                    store.upsert_active_model(model_id, next_ep, read_json(prod))
+    if ran_finetune:
+        results, any_promoted = run_model_updates(
+            env,
+            env_hash,
+            artifacts_dir,
+            fallback_models_dir,
+            merged_bank,
+            run_cfg,
+            tag=tag,
+            dry_run=dry_run,
+            bench_games=bench_games,
+            h2h_games=h2h_games,
+            ab_games=ab_games,
+        )
 
     if not dry_run:
-        if new_traps > 0:
+        if ran_finetune:
+            merged_bank.pending_traps = 0
+            qn_path = artifacts_dir / "q-network.json"
+            if any_promoted and qn_path.is_file() and merged_bank.train:
+                merged_bank.train = refresh_solved_streaks(
+                    env,
+                    load_qn_policy(qn_path, env_hash),
+                    merged_bank.train,
+                    heuristic_policy,
+                    seed=42,
+                )
+        if new_traps > 0 or ran_finetune:
             save_trap_bank(bank_path, merged_bank)
         if any_promoted:
             update_manifest(artifacts_dir, tag, results, len(verified), new_traps)
         if store is not None:
             for model_id in sorted(VALID_MODELS):
-                _ensure_prod_model(artifacts_dir, fallback_models_dir, model_id)
-            finalize_db_cycle(store, artifacts_dir)
+                ensure_prod_model(artifacts_dir, fallback_models_dir, model_id)
+            snapshot_leaderboard(store, artifacts_dir / "leaderboard.json")
 
     summary = format_step_summary(tag, dry_run, len(verified), new_traps, results)
     if summary_out is not None:
@@ -125,9 +104,8 @@ def run_continual_cycle(
         "promoted": any_promoted,
         "ingested": len(verified),
         "new_traps": new_traps,
+        "pending_traps": merged_bank.pending_traps,
         "results": results,
-        # Consumed by a separate CI step that marks matches as consumed only
-        # AFTER the artifacts are pushed, so a failed push cannot lose them.
         "consumed_match_ids": [
             str(r.get("match_id", ""))
             for r in raw_rows
