@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19T22:14:04.899151+00:00",
+  "updated_at": "2026-12-20T22:28:49.959480+00:00",
   "entries": [
     {
       "rank": 1,
@@ -44,11 +44,11 @@
     {
       "rank": 5,
       "display_name": "AndikaWindows",
-      "score": 10,
-      "wins_qnet": 3,
+      "score": 13,
+      "wins_qnet": 4,
       "draws_qnet": 1,
       "wins_linear": 0,
-      "games_ranked": 54,
+      "games_ranked": 63,
       "best_win_moves": 25
     },
     {
