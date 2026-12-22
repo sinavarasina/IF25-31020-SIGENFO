@@ -1,5 +1,5 @@
 {
-  "pending_traps": 1,
+  "pending_traps": 2,
   "train": [
     {
       "key": "8fe8ed5efaa77504",
@@ -2729,6 +2729,44 @@
         2,
         2,
         5
+      ],
+      "ai_side": "player_0",
+      "seen": 1,
+      "solved_streak": 0
+    },
+    {
+      "key": "de27b7c138a239d2",
+      "moves": [
+        3,
+        1,
+        4,
+        5,
+        3,
+        3,
+        4,
+        3,
+        2,
+        5,
+        4,
+        4,
+        2,
+        1,
+        2,
+        2,
+        3,
+        2,
+        3,
+        4,
+        4,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        6
       ],
       "ai_side": "player_0",
       "seen": 1,
